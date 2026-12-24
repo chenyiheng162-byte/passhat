@@ -1,6 +1,6 @@
 {
   "what": "The same round four times with eth_simulateV1 on BSC testnet, contents rotated; nothing was sent",
-  "date": "2026-12-24T18:58:03.868Z",
+  "date": "2026-12-24T19:36:18.058Z",
   "contents": [
     {
       "give": 50,
@@ -19,15 +19,15 @@
       "ask": 0
     }
   ],
-  "block": 150393914,
+  "block": 150400432,
   "rows": [
     {
       "step": "envelope 1",
       "gas": [
-        986253,
-        986205,
-        986229,
-        986253
+        986313,
+        986265,
+        986289,
+        986313
       ],
       "spread": 48,
       "sameLogs": true,
@@ -36,10 +36,10 @@
     {
       "step": "envelope 2",
       "gas": [
-        943752,
-        943728,
-        943740,
-        943752
+        943812,
+        943788,
+        943800,
+        943812
       ],
       "spread": 24,
       "sameLogs": true,
@@ -48,10 +48,10 @@
     {
       "step": "envelope 3",
       "gas": [
-        943752,
-        943728,
-        943752,
-        943728
+        943812,
+        943788,
+        943812,
+        943788
       ],
       "spread": 24,
       "sameLogs": true,
@@ -60,10 +60,10 @@
     {
       "step": "envelope 4",
       "gas": [
-        943728,
-        943728,
-        943740,
-        943752
+        943788,
+        943788,
+        943800,
+        943812
       ],
       "spread": 24,
       "sameLogs": true,
@@ -144,10 +144,10 @@
     {
       "step": "pay",
       "gas": [
-        2484637,
-        2484637,
-        2484637,
-        2484637
+        2494409,
+        2494409,
+        2494409,
+        2494409
       ],
       "spread": 0,
       "sameLogs": true,

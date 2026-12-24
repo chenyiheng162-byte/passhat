@@ -44,9 +44,22 @@ signatures checked in the contract.
 
 ## Who controls it
 
-Nobody. There is no owner and no upgrade. Members and limits are fixed at creation. If a quorum never comes, anyone can
+Nobody controls the fund: it has no owner and no upgrade. Members and limits are fixed at creation. If a quorum never comes, anyone can
 send that round's envelopes back after a week. If more than half the members vote to close, the hat is split equally
 when the round ends.
+
+The token is a different matter. Zama runs the confidential USDC and can upgrade it, pause it or block an address. A
+paused token stops the round until it is unpaused. A blocked member is skipped and the money stays in the hat, so one
+blocked address cannot lock up everyone else's. We found this by reading the live token: our first version would have
+stuck. `npm run simulate:blocked` replays it on live testnet state, with the token's real owner doing the blocking.
+
+## Who can decrypt what
+
+| Value | Who |
+|---|---|
+| Your gift, ask, payout and season count | You |
+| Hat, ceiling, running totals | Nobody, unless a report or a closing share reveals them |
+| Totals in a report | Everyone, after three new finished rounds |
 
 ## Status
 
@@ -60,6 +73,7 @@ Done:
   plain numbers and a zero costs less to store.
 - A whole round played with `eth_simulateV1` against live BSC testnet state, using envelopes that Zama's testnet relayer
   attested and the confidential USDC Zama runs there. Done with 3 members and with the full 16. Nothing was sent. Results are in `docs/evidence/`.
+- The same with the token's owner blocking a member halfway: the round finishes, and one payment is skipped.
 - Web app: practice round, real encryption, creating and using a fund, reports, cashing out.
 
 Not done:
@@ -76,6 +90,8 @@ Not done:
   wallet that never held any would visibly have nothing to give. Its history of ordinary USDC is still public.
 - Turning confidential USDC back into ordinary USDC shows the amount and the address.
 - A member whose ask is cut learns the ceiling, and so that the hat ran out.
+- It cannot stop pressure. Members can prove their own numbers to someone, so someone can demand to see them.
+- If the token blocks the fund's own address, the hat is stuck. A blocked member's share of a closing fund stays behind too.
 - If all other members share their numbers, a report shows them what the last one put in and took out over those rounds.
 - Nobody checks whether a need is real. Limits per round and season cap the damage.
 - Asks and payouts are whole tokens. The remainder stays in the hat. After closing, dust below one unit per member stays.
@@ -94,6 +110,7 @@ npm test
 npm run web:build && npm run check:pages   # headless Chrome, 1280 and 375 px
 npm run check:web                          # clicks a member's whole path on a local chain
 npm run simulate:testnet                   # read-only, against live BSC testnet
+npm run simulate:blocked                   # the same, with one member blocked by the token
 npm run compare:testnet                    # read-only; 16 envelopes, 10 to 20 minutes
 ```
 

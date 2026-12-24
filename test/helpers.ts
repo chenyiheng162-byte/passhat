@@ -4,13 +4,13 @@ import { parseEventLogs, type Address, type Hex } from 'viem';
 export const USDC = (n: number) => BigInt(Math.round(n * 1e6));
 export const TERMS = { maxAsk: 500, seasonCap: 800, roundsPerSeason: 4, quorum: 3, roundLength: 3600 };
 
-export async function setup(memberCount = 5, terms: Partial<typeof TERMS> = {}) {
+export async function setup(memberCount = 5, terms: Partial<typeof TERMS> = {}, wrapper: 'ConfidentialWrapper' | 'BlockingWrapper' = 'ConfidentialWrapper') {
   const connection = await network.create();
   const { viem, fhevm, networkHelpers } = connection;
   const wallets = await viem.getWalletClients();
   const publicClient = await viem.getPublicClient();
   const usdc = await viem.deployContract('MockUSDC');
-  const cusdc = await viem.deployContract('ConfidentialWrapper', [usdc.address]);
+  const cusdc = await viem.deployContract(wrapper as 'ConfidentialWrapper', [usdc.address]);
   const factory = await viem.deployContract('PasshatFactory', [cusdc.address]);
   const members = wallets.slice(0, memberCount);
   const outsider = wallets[memberCount]!;

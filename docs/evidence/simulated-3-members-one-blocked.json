@@ -1,0 +1,133 @@
+{
+  "what": "eth_simulateV1 against BSC testnet; nothing was sent",
+  "date": "2026-12-24T19:35:51.082Z",
+  "block": 150400381,
+  "paymentsSkipped": 1,
+  "calls": [
+    {
+      "call": "deploy factory",
+      "status": "success",
+      "gas": 3354290
+    },
+    {
+      "call": "create fund",
+      "status": "success",
+      "gas": 2776094
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "hand in (give 50, ask 0)",
+      "status": "success",
+      "gas": 986313
+    },
+    {
+      "call": "hand in (give 0, ask 40)",
+      "status": "success",
+      "gas": 943812
+    },
+    {
+      "call": "hand in (give 0, ask 90)",
+      "status": "success",
+      "gas": 943764
+    },
+    {
+      "call": "token owner blocks a member",
+      "status": "success",
+      "gas": 52664
+    },
+    {
+      "call": "close round",
+      "status": "success",
+      "gas": 278358
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 403675
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 403675
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 403675
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 403675
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 404113
+    },
+    {
+      "call": "pay",
+      "status": "success",
+      "gas": 1394816
+    }
+  ]
+}

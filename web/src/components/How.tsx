@@ -15,7 +15,7 @@ export function How() {
           <thead><tr><th></th><th>You</th><th>Other members</th><th>The public</th></tr></thead>
           <tbody>
             <tr><th>What you gave, asked and got</th><td>Yes</td><td>No</td><td>No</td></tr>
-            <tr><th>How much is in the hat</th><td>Only through reports</td><td>Only through reports</td><td>Only through reports</td></tr>
+            <tr><th>How much is in the hat</th><td>Through reports, or your share at closing</td><td>Through reports, or their share at closing</td><td>Through reports</td></tr>
             <tr><th>That you handed in an envelope</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
             <tr><th>Who the members are</th><td>Addresses</td><td>Addresses</td><td>Addresses</td></tr>
           </tbody>
@@ -28,6 +28,8 @@ export function How() {
         <li>If your ask is only partly met, you learn that the hat ran out and at what ceiling.</li>
         <li>In a group of three, the other two can guess well. The more members who hand in every round, the better it hides you.</li>
         <li>If everyone else compares notes, a report can show them your part of the total.</li>
+        <li>It cannot stop pressure. You can always show someone your own numbers, so someone can demand to see them.</li>
+        <li>The confidential USDC belongs to Zama, who can upgrade it, pause it or block an address. If it blocks a member, the round goes on without them and their payout stays in the hat.</li>
         <li>Nobody checks whether a need is real. The limits per round and season cap what one person can take.</li>
         <li>Privacy rests on Zama’s key network not colluding to decrypt. This contract has not been audited. Use test tokens.</li>
       </ul>

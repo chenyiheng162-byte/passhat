@@ -18,6 +18,7 @@
     "check:pages": "node scripts/check-pages.mjs",
     "web:local": "VITE_CHAIN=local npm --prefix web run dev",
     "simulate:testnet": "node scripts/simulate-testnet.mjs",
+    "simulate:blocked": "BLOCKED=1 node scripts/simulate-testnet.mjs",
     "compare:testnet": "node scripts/compare-testnet.mjs",
     "deploy:testnet": "node scripts/deploy.mjs",
     "demo:testnet": "node scripts/scenario.mjs",

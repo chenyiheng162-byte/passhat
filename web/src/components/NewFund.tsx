@@ -29,11 +29,12 @@ export function NewFund({ wallet, connect }: { wallet?: Connected; connect: () =
         : !(Number.isInteger(m) && m >= 1 && m <= 1023) ? 'The limit per round is a whole number from 1 to 1023.'
           : !(Number.isInteger(c) && c >= m && c < 2 ** 32) ? 'The limit per season cannot be lower than the limit per round.' : '';
 
+  const quorum = Math.max(3, Math.ceil(list.length * 0.6));
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (problem || !wallet) return;
     void run('create', [['Create the fund', async () => {
-      const quorum = Math.max(3, Math.ceil(list.length * 0.6));
       const tx = await write(wallet, {
         address: deployment!.factory, abi: factoryAbi, functionName: 'create',
         args: [name.trim(), list as Address[], { maxAsk: m, seasonCap: c, roundsPerSeason: 12, quorum, roundLength: length }],
@@ -63,6 +64,7 @@ export function NewFund({ wallet, connect }: { wallet?: Connected; connect: () =
         <label htmlFor="length">A round lasts
           <select id="length" value={length} onChange={(e) => setLength(Number(e.target.value))}>{LENGTHS.map(([l, s]) => <option key={s} value={s}>{l}</option>)}</select>
         </label>
+        {!problem && <p className="fine">A round needs {quorum} of {list.length} envelopes before it can be worked out. Ask everyone to hand one in, even an empty one: that is what hides the people who ask.</p>}
         {(name || people) && problem && <p className="fine">{problem}</p>}
         {wallet ? <button disabled={running || !!problem}>Create the fund</button> : <button type="button" onClick={connect}>Connect wallet</button>}
         <TaskView task={task} />

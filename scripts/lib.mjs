@@ -65,10 +65,11 @@ export const erc20Abi = parseAbi([
 ]);
 
 /** Estimate, send, wait, and throw if the transaction reverted. */
-export async function send(account, request) {
+export async function send(account, request, onHash) {
   const wallet = walletFor(account);
   const gas = await publicClient.estimateContractGas({ account, ...request });
   const hash = await wallet.writeContract({ ...request, gas: (gas * 12n) / 10n });
+  onHash?.(hash);
   return settled(hash, request.functionName);
 }
 export async function deploy(account, art, args = []) {

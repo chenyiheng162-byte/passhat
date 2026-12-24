@@ -224,6 +224,59 @@ describe('Passhat', () => {
     await fails(f.fund.write.advance(), 'WrongPhase');
   });
 
+  // Zama's confidential USDC can block an address and can be paused. One refused transfer must not lock everyone's money.
+  it('skips a member the token has blocked, and pays everyone else', async () => {
+    const f = await setup(4, {}, 'BlockingWrapper');
+    await f.ready();
+    const token = await f.viem.getContractAt('BlockingWrapper', f.cusdc.address);
+    const [a, b, c, d] = f.members.map((m) => m.account.address) as [Hex, Hex, Hex, Hex];
+    for (const [i, [g, k]] of ([[100, 0], [0, 30], [0, 40], [0, 0]] as const).entries()) await f.handIn(f.members[i]!, g, k);
+    await token.write.setBlocked([b, true]);
+    await f.deadline();
+    await f.settle();
+    assert.deepEqual(await f.paid(1), [0, 0, 40, 0]);
+    assert.equal(BigInt((await f.fund.read.envelopesOf([1n]))[1]!.paid as Hex), 0n);
+    assert.equal(BigInt((await f.fund.read.drawnBy([b]))[0] as Hex), 0n); // not counted against their season
+    assert.equal(await f.balance(f.fund.address), 60);
+
+    // Sending envelopes back: the blocked member's gift stays in the hat.
+    await token.write.setBlocked([b, false]);
+    await f.handIn(f.members[0]!, 10, 0);
+    await f.handIn(f.members[1]!, 20, 0);
+    await token.write.setBlocked([b, true]);
+    await f.deadline(7 * 86_400);
+    await f.fund.write.returnEnvelopes();
+    await f.settle();
+    assert.equal(await f.balance(a), 900);
+    assert.equal(await f.balance(f.fund.address), 80);
+
+    // Closing: the others still get their shares.
+    for (const m of [0, 2, 3]) await f.fund.write.voteToClose({ account: f.members[m]!.account });
+    await f.handIn(f.members[0]!, 0, 0);
+    await f.handIn(f.members[2]!, 0, 0);
+    await f.handIn(f.members[3]!, 0, 0);
+    await f.deadline();
+    await f.settle();
+    assert.equal(await f.fund.read.phase(), 4);
+    assert.deepEqual([await f.balance(a), await f.balance(b), await f.balance(c), await f.balance(d)], [920, 980, 1060, 1020]);
+  });
+
+  it('waits while the token is paused, then carries on', async () => {
+    const f = await setup(3, {}, 'BlockingWrapper');
+    await f.ready();
+    const token = await f.viem.getContractAt('BlockingWrapper', f.cusdc.address);
+    await f.handIn(f.members[0]!, 50, 0);
+    await f.handIn(f.members[1]!, 0, 20);
+    await f.handIn(f.members[2]!, 0, 0);
+    await f.deadline();
+    await token.write.setPaused([true]);
+    await assert.rejects(f.settle());
+    assert.equal(await f.fund.read.phase(), 2);
+    await token.write.setPaused([false]);
+    await f.settle();
+    assert.deepEqual(await f.paid(1), [0, 20, 0]);
+  });
+
   it('checks members and terms at creation', async () => {
     const f = await setup(3);
     const [a, b, c] = f.members.map((m) => m.account.address) as [Hex, Hex, Hex];

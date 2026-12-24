@@ -1,22 +1,18 @@
 {
   "what": "eth_simulateV1 against BSC testnet; nothing was sent",
-  "date": "2026-12-24T18:03:13.714Z",
-  "block": 150388050,
-  "proofBytes": [
-    262,
-    262,
-    262
-  ],
+  "date": "2026-12-24T19:36:09.615Z",
+  "block": 150400422,
+  "paymentsSkipped": 0,
   "calls": [
     {
       "call": "deploy factory",
       "status": "success",
-      "gas": 3277669
+      "gas": 3354290
     },
     {
       "call": "create fund",
       "status": "success",
-      "gas": 2706090
+      "gas": 2776094
     },
     {
       "call": "mint",
@@ -79,19 +75,19 @@
       "gas": 51174
     },
     {
-      "call": "hand in (gives 50)",
+      "call": "hand in (give 50, ask 0)",
       "status": "success",
-      "gas": 986229
+      "gas": 986313
     },
     {
-      "call": "hand in (asks 40)",
+      "call": "hand in (give 0, ask 40)",
       "status": "success",
-      "gas": 943740
+      "gas": 943812
     },
     {
-      "call": "hand in (asks 90)",
+      "call": "hand in (give 0, ask 90)",
       "status": "success",
-      "gas": 943752
+      "gas": 943764
     },
     {
       "call": "close round",
@@ -126,7 +122,7 @@
     {
       "call": "pay",
       "status": "success",
-      "gas": 1933241
+      "gas": 1940570
     }
   ]
 }

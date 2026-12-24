@@ -1,17 +1,18 @@
 {
   "what": "eth_simulateV1 against BSC testnet; nothing was sent",
-  "date": "2026-12-24T19:10:16.081Z",
-  "block": 150396968,
+  "date": "2026-12-24T19:36:12.043Z",
+  "block": 150400427,
+  "paymentsSkipped": 0,
   "calls": [
     {
       "call": "deploy factory",
       "status": "success",
-      "gas": 3277669
+      "gas": 3354290
     },
     {
       "call": "create fund",
       "status": "success",
-      "gas": 3295767
+      "gas": 3365773
     },
     {
       "call": "mint",
@@ -336,82 +337,82 @@
     {
       "call": "hand in (give 50, ask 0)",
       "status": "success",
-      "gas": 986253
+      "gas": 986313
     },
     {
       "call": "hand in (give 0, ask 40)",
       "status": "success",
-      "gas": 943752
+      "gas": 943812
     },
     {
       "call": "hand in (give 0, ask 90)",
       "status": "success",
-      "gas": 943704
+      "gas": 943764
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943752
+      "gas": 943812
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943752
+      "gas": 943812
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943728
+      "gas": 943788
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943704
+      "gas": 943764
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943752
+      "gas": 943812
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943740
+      "gas": 943800
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943740
+      "gas": 943800
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943752
+      "gas": 943812
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943752
+      "gas": 943812
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943728
+      "gas": 943788
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943740
+      "gas": 943800
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943740
+      "gas": 943800
     },
     {
       "call": "hand in (give 0, ask 0)",
       "status": "success",
-      "gas": 943740
+      "gas": 943800
     },
     {
       "call": "close round",
@@ -446,22 +447,22 @@
     {
       "call": "pay",
       "status": "success",
-      "gas": 2402333
+      "gas": 2412105
     },
     {
       "call": "pay",
       "status": "success",
-      "gas": 2385233
+      "gas": 2395005
     },
     {
       "call": "pay",
       "status": "success",
-      "gas": 2385233
+      "gas": 2395005
     },
     {
       "call": "pay",
       "status": "success",
-      "gas": 2467537
+      "gas": 2477309
     }
   ]
 }

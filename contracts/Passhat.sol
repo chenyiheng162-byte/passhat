@@ -6,6 +6,11 @@ import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
+/// @dev Optional on the token. Zama's confidential USDC has it.
+interface IBlocklist {
+    function isBlocked(address account) external view returns (bool);
+}
+
 /// @title Passhat - a hardship fund where nobody can tell who asked for help
 /// @notice Once a round, each member hands in one envelope holding two encrypted numbers: what they give and what
 /// they ask for. Either can be zero. The contract works out the payouts on ciphertext and sends every member who
@@ -18,6 +23,8 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 ///    first, and asking for more than you need can never bring you closer to what you need.
 ///  - L is found by binary search on ciphertext, a few bits per transaction. It is never decrypted.
 ///  - There is no owner. Members and terms are fixed at creation, and no one can withdraw the hat.
+///  - If the token's operator blocks a member, that member is skipped and the money stays in the hat. Otherwise one
+///    refused transfer would stop the round for everyone.
 contract Passhat is ZamaMultiChainConfig, ReentrancyGuard {
     enum Phase {
         Open, // taking envelopes
@@ -102,6 +109,8 @@ contract Passhat is ZamaMultiChainConfig, ReentrancyGuard {
     event RoundClosed(uint256 indexed round, uint256 envelopes);
     event RoundSettled(uint256 indexed round);
     event RoundReturned(uint256 indexed round);
+    /// @notice The token refuses this member, so nothing was sent. What they would have got stays in the hat.
+    event PaymentSkipped(uint256 indexed round, address indexed member);
     event ReportAsked(uint256 indexed rounds, euint64 given, euint64 paid);
     event ReportPublished(uint256 indexed rounds, uint64 given, uint64 paid);
     event CloseVote(address indexed member, uint256 votes);
@@ -250,7 +259,7 @@ contract Passhat is ZamaMultiChainConfig, ReentrancyGuard {
         return _envelopes[round_];
     }
 
-    function drawnBy(address member) external view returns (euint32 drawn, uint256 season) {
+    function drawnBy(address member) external view returns (euint32 drawn, uint256 inSeason) {
         return (_drawn[member], _drawnSeason[member]);
     }
 
@@ -305,6 +314,7 @@ contract Passhat is ZamaMultiChainConfig, ReentrancyGuard {
         euint64 total = returning ? _givenTotal : _paidTotal;
         for (uint256 i = _cursor; i < end; ++i) {
             Envelope storage e = envelopes[i];
+            if (_skips(e.member)) continue;
             euint64 amount;
             if (returning) {
                 amount = e.give;
@@ -352,7 +362,9 @@ contract Passhat is ZamaMultiChainConfig, ReentrancyGuard {
 
     function _payShares() private {
         uint256 end = _batchEnd(_members.length);
-        for (uint256 i = _cursor; i < end; ++i) _send(_members[i], _share);
+        for (uint256 i = _cursor; i < end; ++i) {
+            if (!_skips(_members[i])) _send(_members[i], _share);
+        }
         _cursor = end;
         if (end == _members.length) {
             phase = Phase.Closed;
@@ -363,6 +375,14 @@ contract Passhat is ZamaMultiChainConfig, ReentrancyGuard {
     function _batchEnd(uint256 length) private view returns (uint256 end) {
         end = _cursor + PAYMENTS_PER_STEP;
         if (end > length) end = length;
+    }
+
+    /// Asks first instead of catching a failed transfer: a caller could make one fail by sending too little gas. A
+    /// paused token still reverts, so the round waits and nobody loses their turn.
+    function _skips(address member) private returns (bool blocked) {
+        (bool ok, bytes memory out) = address(token).staticcall(abi.encodeCall(IBlocklist.isBlocked, (member)));
+        blocked = ok && out.length == 32 && uint256(bytes32(out)) != 0;
+        if (blocked) emit PaymentSkipped(round, member);
     }
 
     /// Takes tokens from the caller into the hat. Moves zero if the caller does not hold enough.

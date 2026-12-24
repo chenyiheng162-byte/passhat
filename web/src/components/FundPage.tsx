@@ -160,7 +160,8 @@ function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
     const values = await whenReady(() => fhe.decryptMine(items));
     setOpened((o) => ({ ...o, ...values }));
   }]]);
-  const show = (h: Hex, money: boolean) => BigInt(h) === 0n ? 'not yet' : opened[h] === undefined ? 'sealed' : money ? usd(opened[h]!) : String(opened[h]);
+  // No payout handle in a round that is over: the token had blocked this address, so the fund skipped it.
+  const show = (h: Hex, money: boolean, over = false) => BigInt(h) === 0n ? (over ? 'not sent' : 'not yet') : opened[h] === undefined ? 'sealed' : money ? usd(opened[h]!) : String(opened[h]);
 
   return (
     <section className="card">
@@ -183,7 +184,7 @@ function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
             <table id="mine">
               <thead><tr><th>Round</th><th>Gave</th><th>Asked</th><th>Got</th></tr></thead>
               <tbody>{all.map((e) => (
-                <tr key={e.round}><th>{e.round}</th><td>{show(e.give, true)}</td><td>{show(e.ask, false)}</td><td>{show(e.paid, true)}</td></tr>
+                <tr key={e.round}><th>{e.round}</th><td>{show(e.give, true)}</td><td>{show(e.ask, false)}</td><td>{show(e.paid, true, e.round < fund.round || fund.phase === 'Closed')}</td></tr>
               ))}</tbody>
             </table>
           </div>

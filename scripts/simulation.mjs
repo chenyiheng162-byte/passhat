@@ -3,7 +3,7 @@
 // testnet relayer, so this checks the proofs, the token, the access list and the compute limits of the live protocol.
 // It cannot decrypt: simulated ciphertexts never reach Zama's coprocessor.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createWalletClient, encodeDeployData, encodeFunctionData, getAddress, getContractAddress, http, keccak256, parseAbi, parseEther, toHex } from 'viem';
+import { createWalletClient, encodeDeployData, encodeEventTopics, encodeFunctionData, getAddress, getContractAddress, http, keccak256, parseAbi, parseEther, toHex } from 'viem';
 
 import { artifact, chain, CUSDC, publicClient, RPC, USDC } from './lib.mjs';
 import { createZamaFhe } from '../web/src/lib/fhe-zama.ts';
@@ -12,6 +12,7 @@ import { node } from '../web/node_modules/@zama-fhe/sdk/dist/esm/node/index.js';
 
 const factoryArt = artifact('PasshatFactory');
 const fundAbi = artifact('Passhat').abi;
+const [skippedTopic] = encodeEventTopics({ abi: fundAbi, eventName: 'PaymentSkipped' });
 /** Addresses nobody holds a key for. */
 export const people = (count) =>
   Array.from({ length: count }, (_, i) => getAddress(`0x${keccak256(toHex(`passhat simulation ${i}`)).slice(26)}`));
@@ -38,10 +39,13 @@ export async function seal(who, give, ask) {
 }
 
 const erc20 = parseAbi(['function mint(address,uint256)', 'function approve(address,uint256)']);
-const c7984 = parseAbi(['function wrap(address,uint256)', 'function setOperator(address,uint48)']);
+const c7984 = parseAbi(['function wrap(address,uint256)', 'function setOperator(address,uint48)', 'function owner() view returns (address)', 'function blockUser(address)']);
 
-/** One round. `contents` is [give, ask] per member, in order. Everyone starts with 100 confidential USDC. */
-export async function play(contents) {
+/**
+ * One round. `contents` is [give, ask] per member, in order. Everyone starts with 100 confidential USDC.
+ * With `blocked`, the token's real owner blocks that member after the envelopes are in.
+ */
+export async function play(contents, blocked) {
   const members = people(contents.length);
   const labels = ['deploy factory'];
   const call = (label, account, to, abi, functionName, args = []) => {
@@ -63,6 +67,8 @@ export async function play(contents) {
     const s = await seal(members[i], give, ask);
     hand.push(call(`hand in (give ${give}, ask ${ask})`, members[i], fund, fundAbi, 'handIn', [s.give, s.ask, s.proof]));
   }
+  const owner = await publicClient.readContract({ address: CUSDC, abi: c7984, functionName: 'owner' });
+  if (blocked !== undefined) hand.push(call('token owner blocks a member', owner, CUSDC, c7984, 'blockUser', [members[blocked]]));
   const steps = 1 + 5 + Math.ceil(members.length / 4);
   const work = Array.from({ length: steps }, (_, i) => call(i === 0 ? 'close round' : i <= 5 ? 'search ceiling' : 'pay', first, fund, fundAbi, 'advance'));
 
@@ -70,7 +76,7 @@ export async function play(contents) {
   const block = (calls, after) => ({ calls, blockOverrides: { time: timestamp + BigInt(after) } });
   const blocks = await publicClient.simulateBlocks({
     blocks: [
-      { ...block(start, 10), stateOverrides: members.map((address) => ({ address, balance: parseEther('10') })) },
+      { ...block(start, 10), stateOverrides: [...members, owner].map((address) => ({ address, balance: parseEther('10') })) },
       ...setup.map((calls, i) => block(calls, 11 + i)),
       ...hand.map((c, i) => block([c], 30 + i)),
       ...work.map((c, i) => block([c], 100 + i)),
@@ -81,5 +87,6 @@ export async function play(contents) {
     // What the logs look like from outside, leaving out the values themselves.
     logs: (r.logs ?? []).map((l) => `${l.address} ${l.topics[0]} ${l.topics.length} ${l.data.length}`),
   }));
-  return { block: Number(blocks[0].number), ok: calls.length === labels.length && calls.every((c) => c.status === 'success'), calls };
+  const skipped = blocks.flatMap((b) => b.calls).flatMap((r) => r.logs ?? []).filter((l) => l.topics[0] === skippedTopic).length;
+  return { skipped, block: Number(blocks[0].number), ok: calls.length === labels.length && calls.every((c) => c.status === 'success'), calls };
 }
