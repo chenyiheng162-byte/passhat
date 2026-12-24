@@ -1,0 +1,67 @@
+// Opens the built web app (or a published copy: node scripts/check-pages.mjs https://...) in headless Chrome at desktop
+// and phone width, plays the practice round, and checks that the other pages render. LIVE=1 also seals two real
+// envelopes with Zama's testnet.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+
+import { open, sleep } from './browser.mjs';
+
+const given = process.argv[2];
+const APP = given ?? 'http://127.0.0.1:5202/';
+let server;
+if (!given) {
+  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '5202', '--strictPort'], { cwd: new URL('../web/', import.meta.url), stdio: 'ignore' });
+  for (let i = 0; i < 120; i++) { if (await fetch(APP).then(() => true, () => false)) break; await sleep(500); }
+}
+const none = '0x0000000000000000000000000000000000000001';
+let page;
+let code = 1;
+try {
+  for (const width of [1280, 375]) {
+    page = await open({ app: APP, rpcUrl: APP, address: none, width, height: 800 });
+    const fits = async (what) => assert.ok(await page.js('document.documentElement.scrollWidth <= innerWidth'), `${what} is wider than ${width}px`);
+    const shot = async (name) => { if (process.env.SHOTS) await page.shot(`${process.env.SHOTS}/${name}-${width}.png`); };
+    await page.go('');
+    await page.seen('Ask for help without anyone knowing you asked.');
+    await fits('home');
+    await shot('home');
+    const outside = () => page.js(`document.querySelector('.row-of-envelopes').innerText`);
+    // The two choices must leave the public side identical.
+    await page.click('Seal and hand in');
+    await page.click('Pass the hat');
+    await page.seen('You received 120.');
+    const asked = await outside();
+    await page.click('Peek inside');
+    await page.seen('up to a ceiling of 120');
+    await fits('practice');
+    await shot('peek');
+    await page.js(`document.querySelectorAll('input[name=choice]')[1].click()`);
+    await page.click('Seal and hand in');
+    await page.click('Pass the hat');
+    await page.seen('You received a sealed 0.');
+    assert.equal(await outside(), asked);
+    if (process.env.LIVE && width === 1280) {
+      await page.click('Seal two real envelopes');
+      await page.seen('Same shape, same size.', 240_000);
+      await shot('sealed');
+      console.log('ok  real encryption');
+    }
+    for (const [hash, text] of [['#/how', 'What it does not protect'], ['#/run', 'Does the gas give anyone away?']]) {
+      await page.go(hash);
+      await page.seen(text);
+      await fits(hash);
+      await shot(hash.slice(2));
+    }
+    assert.deepEqual(page.errors, []);
+    await page.close();
+    page = undefined;
+    console.log(`ok  ${width}px`);
+  }
+  code = 0;
+} catch (e) {
+  console.log('FAIL', e.message);
+} finally {
+  await page?.close();
+  server?.kill();
+}
+process.exit(code);

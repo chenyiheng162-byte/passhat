@@ -1,0 +1,157 @@
+{
+  "what": "The same round four times with eth_simulateV1 on BSC testnet, contents rotated; nothing was sent",
+  "date": "2026-12-24T18:58:03.868Z",
+  "contents": [
+    {
+      "give": 50,
+      "ask": 0
+    },
+    {
+      "give": 0,
+      "ask": 40
+    },
+    {
+      "give": 0,
+      "ask": 0
+    },
+    {
+      "give": 500,
+      "ask": 0
+    }
+  ],
+  "block": 150393914,
+  "rows": [
+    {
+      "step": "envelope 1",
+      "gas": [
+        986253,
+        986205,
+        986229,
+        986253
+      ],
+      "spread": 48,
+      "sameLogs": true,
+      "logs": 31
+    },
+    {
+      "step": "envelope 2",
+      "gas": [
+        943752,
+        943728,
+        943740,
+        943752
+      ],
+      "spread": 24,
+      "sameLogs": true,
+      "logs": 30
+    },
+    {
+      "step": "envelope 3",
+      "gas": [
+        943752,
+        943728,
+        943752,
+        943728
+      ],
+      "spread": 24,
+      "sameLogs": true,
+      "logs": 30
+    },
+    {
+      "step": "envelope 4",
+      "gas": [
+        943728,
+        943728,
+        943740,
+        943752
+      ],
+      "spread": 24,
+      "sameLogs": true,
+      "logs": 30
+    },
+    {
+      "step": "close round",
+      "gas": [
+        278358,
+        278358,
+        278358,
+        278358
+      ],
+      "spread": 0,
+      "sameLogs": true,
+      "logs": 7
+    },
+    {
+      "step": "search ceiling",
+      "gas": [
+        477203,
+        477203,
+        477203,
+        477203
+      ],
+      "spread": 0,
+      "sameLogs": true,
+      "logs": 21
+    },
+    {
+      "step": "search ceiling",
+      "gas": [
+        477203,
+        477203,
+        477203,
+        477203
+      ],
+      "spread": 0,
+      "sameLogs": true,
+      "logs": 21
+    },
+    {
+      "step": "search ceiling",
+      "gas": [
+        477203,
+        477203,
+        477203,
+        477203
+      ],
+      "spread": 0,
+      "sameLogs": true,
+      "logs": 21
+    },
+    {
+      "step": "search ceiling",
+      "gas": [
+        477203,
+        477203,
+        477203,
+        477203
+      ],
+      "spread": 0,
+      "sameLogs": true,
+      "logs": 21
+    },
+    {
+      "step": "search ceiling",
+      "gas": [
+        477641,
+        477641,
+        477641,
+        477641
+      ],
+      "spread": 0,
+      "sameLogs": true,
+      "logs": 21
+    },
+    {
+      "step": "pay",
+      "gas": [
+        2484637,
+        2484637,
+        2484637,
+        2484637
+      ],
+      "spread": 0,
+      "sameLogs": true,
+      "logs": 104
+    }
+  ]
+}

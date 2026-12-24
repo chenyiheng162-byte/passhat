@@ -1,0 +1,31 @@
+import { deployment } from '../lib/chain.ts';
+import { Practice } from './Practice.tsx';
+import { SealTwo } from './SealTwo.tsx';
+
+export function Home() {
+  return (
+    <main>
+      <header className="hero">
+        <h1>Ask for help without anyone knowing you asked.</h1>
+        <p className="lead">
+          Passhat is a hardship fund for a team, a family or a club. Once a round, everyone hands in an envelope that looks the
+          same. Some hold money, some ask for money, some are empty. The contract adds them up without opening them.
+        </p>
+      </header>
+      <Practice />
+      <SealTwo />
+      <section className="split">
+        <div>
+          <h2>Use it with your group</h2>
+          <p>Three to sixteen people. The members and limits are fixed when the fund is created, and nobody can withdraw the hat, not even the person who set it up.</p>
+        </div>
+        <div className="actions">
+          {deployment
+            ? <><a className="button" href="#/new">Start a fund</a>{deployment.demoFund && <a href={`#/fund/${deployment.demoFund}`}>Look at an example fund</a>}</>
+            : <p className="notice">Not deployed to BNB testnet yet, so funds cannot be created from this page. The practice round and the real encryption above work.</p>}
+          <a href="#/run">See a full round, transaction by transaction</a>
+        </div>
+      </section>
+    </main>
+  );
+}

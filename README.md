@@ -1,0 +1,111 @@
+# Passhat
+
+**Ask for help without anyone knowing you asked.**
+
+Passhat is a hardship fund for a team, a family or a club, built with the Zama Protocol for BNB Chain. Once a round,
+every member hands in an envelope with two encrypted numbers: what they give and what they ask for. Some hold money,
+some ask for it, some are empty. From outside they look the same, and so do the transfers that come back.
+
+People in a group often know a fund exists and still do not use it, because asking means being seen to ask. Hiding only
+the amount does not fix that. Passhat hides whether you asked at all.
+
+## Try it
+
+Open the web page and play the practice round. It takes about a minute and needs no wallet. It runs in your tab with
+invented people and the same payout rule as the contract. Below it, "Seal two real envelopes" encrypts two opposite
+envelopes in your browser with the Zama Protocol, so you can compare them.
+
+## How a round works
+
+1. **Hand in.** `handIn(give, ask, proof)` moves the encrypted gift with `confidentialTransferFrom` and stores the
+   encrypted ask, cut to the public limits per round and per season. A gift of zero follows the same path.
+2. **Work it out.** Anyone calls `advance()` until the round is done. If the hat covers every ask, all are paid in full.
+   If not, the contract finds the highest whole ceiling `L` for which the sum of `min(ask, L)` fits, by binary search on
+   ciphertext. `L` is never decrypted.
+3. **Pay everyone.** Every envelope gets one ERC-7984 transfer of `min(ask, L)`, which is an encrypted zero for people
+   who asked for nothing. Members do not claim, because only people who were owed something would bother to.
+
+Small asks are met first: 100 in the hat with asks of 20, 90 and 300 pays 20, 40 and 40. This is the uniform rule from
+economics. Within a round, asking for a different amount than you need never brings you closer to it; `test/rules.ts`
+checks that exhaustively for small cases. The season limit can still make people save an ask for later.
+
+## Where FHE does the work
+
+| Operation | Why it has to be encrypted |
+|---|---|
+| Sum of capped asks, compared with the hat | Reading any one ask would show who asked |
+| Choosing the next ceiling (`FHE.select`) | A public branch would reveal how short the hat is |
+| Season limit per member | A public count would show who has been helped before |
+| Transfer to everyone | Only the member can tell a zero from a payout |
+
+The round itself never waits for a decryption. Members decrypt their own envelope when they like. The only public
+decryption is the report: total given and total paid out, after at least three new finished rounds, with the KMS
+signatures checked in the contract.
+
+## Who controls it
+
+Nobody. There is no owner and no upgrade. Members and limits are fixed at creation. If a quorum never comes, anyone can
+send that round's envelopes back after a week. If more than half the members vote to close, the hat is split equally
+when the round ends.
+
+## Status
+
+Done:
+
+- Contracts, with tests on Zama's official Hardhat plugin (mock encryption), including 16 members at the highest limit.
+- The same round played four times against live BSC testnet state with the contents moved one place along each time: a
+  giver, an asker, an empty envelope and someone who promises more than they hold. Handing in differs by at most 48 gas,
+  which is random proof bytes; working out and paying cost the same; the logs have the same kind, number and size. See
+  `docs/evidence/same-trace-testnet.json` and `npm run compare:testnet`. The local mock cannot show this, because it stores
+  plain numbers and a zero costs less to store.
+- A whole round played with `eth_simulateV1` against live BSC testnet state, using envelopes that Zama's testnet relayer
+  attested and the confidential USDC Zama runs there. Done with 3 members and with the full 16. Nothing was sent. Results are in `docs/evidence/`.
+- Web app: practice round, real encryption, creating and using a fund, reports, cashing out.
+
+Not done:
+
+- **Not deployed to BNB testnet yet.** The "full round" page shows a run on a local chain with mock encryption, and says so.
+- Decryption on the public testnet has not been tried with this contract.
+- No audit. Test tokens only.
+
+## Limits
+
+- Member addresses are public, and so is whether each one handed in an envelope. If only people in need turn up, the
+  envelopes hide nothing: `quorum` sets the minimum.
+- Every member must have held confidential USDC once, and must approve the fund. The contract insists on both, because a
+  wallet that never held any would visibly have nothing to give. Its history of ordinary USDC is still public.
+- Turning confidential USDC back into ordinary USDC shows the amount and the address.
+- A member whose ask is cut learns the ceiling, and so that the hat ran out.
+- If all other members share their numbers, a report shows them what the last one put in and took out over those rounds.
+- Nobody checks whether a need is real. Limits per round and season cap the damage.
+- Asks and payouts are whole tokens. The remainder stays in the hat. After closing, dust below one unit per member stays.
+- 3 to 16 members. A member who loses their key cannot be replaced; the group would close the fund and start another.
+- Privacy depends on Zama's key management network and coprocessors. When its testnet is behind, the app says it is
+  waiting and lets you come back; it never shows a guessed value.
+
+## Run it
+
+Node 22.23.4 or newer.
+
+```bash
+npm ci && npm --prefix web ci
+npm run compile
+npm test
+npm run web:build && npm run check:pages   # headless Chrome, 1280 and 375 px
+npm run check:web                          # clicks a member's whole path on a local chain
+npm run simulate:testnet                   # read-only, against live BSC testnet
+npm run compare:testnet                    # read-only; 16 envelopes, 10 to 20 minutes
+```
+
+Local app: `npm run chain`, then in another terminal `npm run deploy:local`, `npm run demo:local`, `npm run web:local`.
+
+Testnet: `node scripts/wallets.mjs` makes throwaway wallets in the git-ignored `.secrets/`. Fund them with tBNB, then run
+`npm run deploy:testnet` and `npm run demo:testnet`. The second one can be stopped and run again, which matters when
+decryption is slow.
+
+## Use of AI
+
+An AI assistant (Claude) wrote most of the code, tests and text, under the direction of the submitter. Some web and
+script plumbing (wallet connection, FHE client setup, headless browser driver) is reused from our earlier project Sotto.
+
+MIT license. See `NOTICE.md` for third-party code.

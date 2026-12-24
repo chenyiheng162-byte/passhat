@@ -1,0 +1,467 @@
+{
+  "what": "eth_simulateV1 against BSC testnet; nothing was sent",
+  "date": "2026-12-24T19:10:16.081Z",
+  "block": 150396968,
+  "calls": [
+    {
+      "call": "deploy factory",
+      "status": "success",
+      "gas": 3277669
+    },
+    {
+      "call": "create fund",
+      "status": "success",
+      "gas": 3295767
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "mint",
+      "status": "success",
+      "gas": 52575
+    },
+    {
+      "call": "approve",
+      "status": "success",
+      "gas": 46892
+    },
+    {
+      "call": "wrap",
+      "status": "success",
+      "gas": 374961
+    },
+    {
+      "call": "set operator",
+      "status": "success",
+      "gas": 51174
+    },
+    {
+      "call": "hand in (give 50, ask 0)",
+      "status": "success",
+      "gas": 986253
+    },
+    {
+      "call": "hand in (give 0, ask 40)",
+      "status": "success",
+      "gas": 943752
+    },
+    {
+      "call": "hand in (give 0, ask 90)",
+      "status": "success",
+      "gas": 943704
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943752
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943752
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943728
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943704
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943752
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943740
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943740
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943752
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943752
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943728
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943740
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943740
+    },
+    {
+      "call": "hand in (give 0, ask 0)",
+      "status": "success",
+      "gas": 943740
+    },
+    {
+      "call": "close round",
+      "status": "success",
+      "gas": 278358
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 1359548
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 1359548
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 1359548
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 1359548
+    },
+    {
+      "call": "search ceiling",
+      "status": "success",
+      "gas": 1359986
+    },
+    {
+      "call": "pay",
+      "status": "success",
+      "gas": 2402333
+    },
+    {
+      "call": "pay",
+      "status": "success",
+      "gas": 2385233
+    },
+    {
+      "call": "pay",
+      "status": "success",
+      "gas": 2385233
+    },
+    {
+      "call": "pay",
+      "status": "success",
+      "gas": 2467537
+    }
+  ]
+}
