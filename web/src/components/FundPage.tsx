@@ -5,7 +5,7 @@ import { fundAbi, wrapperAbi } from '../lib/abi.ts';
 import { addressUrl, deployment, publicClient } from '../lib/chain.ts';
 import { fheFor } from '../lib/fhe.ts';
 import { duration, parseUsd, short, usd } from '../lib/format.ts';
-import { loadFund, loadMine, type Fund } from '../lib/fund.ts';
+import { loadFund, loadMine, NotAFund, type Fund } from '../lib/fund.ts';
 import { whenReady, write } from '../lib/tx.ts';
 import { finishUnwrap, requestUnwrap } from '../lib/unwrap.ts';
 import type { Connected } from '../lib/wallet.ts';
@@ -20,24 +20,25 @@ type Props = { address: Address; wallet?: Connected; connect: () => void };
 export function FundPage({ address, wallet, connect }: Props) {
   const [fund, setFund] = useState<Fund>();
   const [mine, setMine] = useState<Awaited<ReturnType<typeof loadMine>>>();
-  const [missing, setMissing] = useState(false);
+  const [missing, setMissing] = useState<'unread' | 'foreign'>();
   const me = wallet?.address;
   const refresh = useCallback(async () => {
     const next = await loadFund(address);
     setFund(next);
-    setMissing(false);
+    setMissing(undefined);
     setMine(me ? await loadMine(address, me) : undefined);
     return next;
   }, [address, me]);
   useEffect(() => {
     let first = true;
-    const go = () => refresh().then(() => (first = false), (e) => { console.warn(e); if (first) setMissing(true); });
+    const go = () => refresh().then(() => (first = false), (e) => { console.warn(e); if (first) setMissing(e instanceof NotAFund ? 'foreign' : 'unread'); });
     void go();
     const t = setInterval(go, 8000);
     return () => clearInterval(t);
   }, [refresh]);
 
-  if (!fund) return <main className="prose"><p>{missing ? 'This fund could not be read. Check the address, or try again in a moment.' : 'Reading the fund…'}</p></main>;
+  if (!fund) return <main className="prose"><p>{missing === 'foreign' ? 'This address is not a fund made by Passhat. Do not let it touch your tokens.'
+    : missing ? 'This fund could not be read. Check the address, or try again in a moment.' : 'Reading the fund…'}</p></main>;
   const isMember = !!me && fund.members.some((m) => m.toLowerCase() === me.toLowerCase());
   const props = { fund, refresh, wallet, connect, mine };
   return (

@@ -46,7 +46,7 @@ signatures checked in the contract.
 
 Nobody controls the fund: it has no owner and no upgrade. Members and limits are fixed at creation. If a quorum never comes, anyone can
 send that round's envelopes back after a week. If more than half the members vote to close, the hat is split equally
-when the round ends.
+when the round ends. A member lets the fund collect from them, so the web app only opens funds made by its own factory.
 
 The token is a different matter. Zama runs the confidential USDC and can upgrade it, pause it or block an address. A
 paused token stops the round until it is unpaused. A blocked member is skipped and the money stays in the hat, so one

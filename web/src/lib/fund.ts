@@ -1,13 +1,17 @@
 import type { Address, Hex } from 'viem';
 
-import { fundAbi, wrapperAbi } from './abi.ts';
+import { factoryAbi, fundAbi, wrapperAbi } from './abi.ts';
 import { deployment, publicClient } from './chain.ts';
 
 export const PHASES = ['Open', 'Leveling', 'Paying', 'Sharing', 'Closed'] as const;
 export type Envelope = { round: number; member: Address; give: Hex; ask: Hex; paid: Hex };
+export class NotAFund extends Error {}
 export type Fund = Awaited<ReturnType<typeof loadFund>>;
 
 export async function loadFund(address: Address) {
+  // A member lets the fund move their tokens, so a link must not be able to put some other contract on this page.
+  const ours = await publicClient.readContract({ address: deployment!.factory, abi: factoryAbi, functionName: 'isFund', args: [address] });
+  if (!ours) throw new NotAFund();
   const read = <T>(functionName: string, args: unknown[] = []) =>
     publicClient.readContract({ address, abi: fundAbi, functionName, args } as never) as Promise<T>;
   const [name, terms, members, phase, returning, round, closesAt, settledRounds, reportAskedAt, reportedAt, reportedGiven, reportedPaid, closeVotes, season] =

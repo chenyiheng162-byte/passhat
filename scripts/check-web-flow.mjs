@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { mnemonicToAccount } from 'viem/accounts';
 
 process.env.CHAIN = 'local';
-const { artifact, deployments, erc20Abi, makeFhe, publicClient, send } = await import('./lib.mjs');
+const { artifact, deploy, deployments, erc20Abi, makeFhe, publicClient, send } = await import('./lib.mjs');
 const { open, rpc, sleep } = await import('./browser.mjs');
 
 const RPC = 'http://127.0.0.1:8546';
@@ -49,6 +49,13 @@ try {
   await page.waitFor(`location.hash.startsWith('#/fund/0x')`, 'the fund page');
   const fund = await page.js(`location.hash.split('/')[2]`);
   console.log('ok  create a fund');
+
+  // The same contract deployed by hand stands in for a look-alike sent round as a link.
+  const stray = await deploy(second, artifact('Passhat'), [d.cusdc, 'Friday crew', [me, second, third].map((a) => a.address), { maxAsk: 300, seasonCap: 900, roundsPerSeason: 12, quorum: 3, roundLength: 600 }]);
+  await page.go(`#/fund/${stray.contractAddress}`);
+  await page.seen('not a fund made by Passhat');
+  await page.go(`#/fund/${fund}`);
+  console.log('ok  refuse a contract the factory did not make');
 
   const other = async (a, give, ask) => {
     if (!(await publicClient.readContract({ address: d.cusdc, abi: wrapperAbi, functionName: 'isOperator', args: [a.address, fund] }))) {
