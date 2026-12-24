@@ -64,16 +64,24 @@ export const erc20Abi = parseAbi([
   'function balanceOf(address) view returns (uint256)',
 ]);
 
+// The public RPC nodes now and then quote a fee of zero, and such a transaction is never mined.
+const MIN_GAS_PRICE = 100_000_000n;
+async function fees() {
+  if (isLocal) return {};
+  const quoted = await publicClient.getGasPrice();
+  return { gasPrice: quoted > MIN_GAS_PRICE ? quoted : MIN_GAS_PRICE };
+}
+
 /** Estimate, send, wait, and throw if the transaction reverted. */
 export async function send(account, request, onHash) {
   const wallet = walletFor(account);
   const gas = await publicClient.estimateContractGas({ account, ...request });
-  const hash = await wallet.writeContract({ ...request, gas: (gas * 12n) / 10n });
+  const hash = await wallet.writeContract({ ...request, ...(await fees()), gas: (gas * 12n) / 10n });
   onHash?.(hash);
   return settled(hash, request.functionName);
 }
 export async function deploy(account, art, args = []) {
-  const hash = await walletFor(account).deployContract({ abi: art.abi, bytecode: art.bytecode, args });
+  const hash = await walletFor(account).deployContract({ abi: art.abi, bytecode: art.bytecode, args, ...(await fees()) });
   return settled(hash, 'deploy');
 }
 async function settled(hash, label) {

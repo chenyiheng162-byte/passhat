@@ -65,6 +65,10 @@ stuck. `npm run simulate:blocked` replays it on live testnet state, with the tok
 
 Done:
 
+- Deployed to BNB testnet (chain 97): factory [`0x9e42fa03b64bf39ed9b80fffa6c77d98b3a9a4c9`](https://testnet.bscscan.com/address/0x9e42fa03b64bf39ed9b80fffa6c77d98b3a9a4c9), example fund [`0xc7dAdf23022Edd3Abe3C828d4AA7b1AFe71c2E53`](https://testnet.bscscan.com/address/0xc7dAdf23022Edd3Abe3C828d4AA7b1AFe71c2E53).
+- Three rounds on that fund with five scripted wallets, all ours: 15 envelopes handed in, and every round was worked out
+  and paid on chain. All transactions are listed on the web app's "full round" page and in
+  `docs/evidence/progress-97.json`.
 - Contracts, with tests on Zama's official Hardhat plugin (mock encryption), including 16 members at the highest limit.
 - The same round played four times against live BSC testnet state with the contents moved one place along each time: a
   giver, an asker, an empty envelope and someone who promises more than they hold. Handing in differs by at most 48 gas,
@@ -78,8 +82,9 @@ Done:
 
 Not done:
 
-- **Not deployed to BNB testnet yet.** The "full round" page shows a run on a local chain with mock encryption, and says so.
-- Decryption on the public testnet has not been tried with this contract.
+- **No decryption has succeeded on the public testnet yet.** On 2026-12-24 Zama's testnet gateway had not decrypted the
+  wallets' own envelopes after about an hour of retries. So the amounts in the recorded rounds are still sealed, and no
+  report has been published for that fund. Decrypting and reporting have only run on a local chain with mock encryption.
 - No audit. Test tokens only.
 
 ## Limits

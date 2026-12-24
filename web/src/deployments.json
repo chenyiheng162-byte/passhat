@@ -1,1 +1,9 @@
-{}
+{
+  "97": {
+    "usdc": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+    "cusdc": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "factory": "0x9e42fa03b64bf39ed9b80fffa6c77d98b3a9a4c9",
+    "fromBlock": 150414408,
+    "demoFund": "0xc7dAdf23022Edd3Abe3C828d4AA7b1AFe71c2E53"
+  }
+}

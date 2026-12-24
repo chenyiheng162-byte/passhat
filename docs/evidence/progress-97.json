@@ -1,0 +1,250 @@
+{
+  "factory": "0x9e42fa03b64bf39ed9b80fffa6c77d98b3a9a4c9",
+  "chainId": 97,
+  "date": "2026-12-24",
+  "rounds": [
+    {
+      "round": 1,
+      "envelopes": [
+        {
+          "who": "deployer",
+          "member": "0x05733b467A8b2d284B3aE7952cb8814C8FE58C9E",
+          "tx": "0xbc4e109a20d69284ae7786158bdae89c19d92c8a1fca827c3a9e4d4552f79e96",
+          "gas": 986301
+        },
+        {
+          "who": "ada",
+          "member": "0xE510A51fb1361607EcDA86c2eD83eF5fc387aE6D",
+          "tx": "0x28947f8c83c025ca312ec399213d293bbf8d804a4c5456c032a6afe602b24f77",
+          "gas": 943812
+        },
+        {
+          "who": "ben",
+          "member": "0xae3E65495F7BcFf0eBB325fC7eA8Dc7b30aE69a4",
+          "tx": "0x628ba40fa290a17f58ad6c5ec7fa941735d5decade61ef17761b0aa66443022b",
+          "gas": 943800
+        },
+        {
+          "who": "cleo",
+          "member": "0x4A82ef8ABf910E28f845B551e942CD27dfC9e993",
+          "tx": "0x7c9a4f4e9643c72c1cd00a1ba269b4406c844c44038a1ce8aee667280598c5cc",
+          "gas": 943788
+        },
+        {
+          "who": "dov",
+          "member": "0x6089043c5f9A0246f54Ca38C11FdAC6557535796",
+          "tx": "0xac0777d6f27b8b176922d9f86c1e2c961866d822e256800721cf0cb29ef18cf2",
+          "gas": 943812
+        }
+      ],
+      "work": [
+        {
+          "what": "closed",
+          "tx": "0x8da1a0af0084529392f14dd7e96e04173ec7ce14da0b6933f0264ec6f017510c",
+          "gas": 278271
+        },
+        {
+          "what": "searched",
+          "tx": "0xf7056e12e305e01a96404bb51b76dc6e628e66b13401524689e0383b804047fd",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0x3a02967f5f3671d2a413c6fb912370165801d027aa09b72fa410c077afe7cb31",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0x45cc1836f489299150a291a487708e10b852d8a85c0358fda0d3f9fc611cddf9",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0x59f03cbab75e73756db08faa0d2c2938f390ec85546a0707eb9fb119eed63fd4",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0x7b99dc0aa7fd12963d56212fb562f092162691f5dcbbdb0e7fab1fc712e2c8b5",
+          "gas": 342557
+        },
+        {
+          "what": "paid",
+          "tx": "0x05995b9931e27dcdd3d0969f9aa4ad160c76910c4330307b5795dd7b20bcd31b",
+          "gas": 2412105
+        },
+        {
+          "what": "paid",
+          "tx": "0xfd8a1e527a5df33178950394a76404198c61acbefb1b4a4205e61b16fef0d267",
+          "gas": 815784
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "envelopes": [
+        {
+          "who": "deployer",
+          "member": "0x05733b467A8b2d284B3aE7952cb8814C8FE58C9E",
+          "tx": "0x304ea007c16870d9fb7fe0a5ab6f6383b0ff8f7840009f17ae4be50fc3500ca5",
+          "gas": 978922
+        },
+        {
+          "who": "ada",
+          "member": "0xE510A51fb1361607EcDA86c2eD83eF5fc387aE6D",
+          "tx": "0x6770df23c040cdf6873d164a1cad90fcb6dc5c2b2c7b1bacbe0eddb42f662c5d",
+          "gas": 961822
+        },
+        {
+          "who": "ben",
+          "member": "0xae3E65495F7BcFf0eBB325fC7eA8Dc7b30aE69a4",
+          "tx": "0x70985fcdf333930fc4b63ccc1ee2f2f590e64e85aae250bc2172540552a815a3",
+          "gas": 962012
+        },
+        {
+          "who": "cleo",
+          "member": "0x4A82ef8ABf910E28f845B551e942CD27dfC9e993",
+          "tx": "0xe47439151647895225c56834679006558548a2b8b6ec44e1e20df0407770fd75",
+          "gas": 962048
+        },
+        {
+          "who": "dov",
+          "member": "0x6089043c5f9A0246f54Ca38C11FdAC6557535796",
+          "tx": "0x1ce5799d96705a7c6a047f8cbbc43e3b5952d1ceb59aeb6eb598d100712c8a9d",
+          "gas": 962048
+        }
+      ],
+      "work": [
+        {
+          "what": "closed",
+          "tx": "0x0da06fd20a1646ed74706d1571ce3b467f3b0b14a3fc766e956c177618a63a87",
+          "gas": 244071
+        },
+        {
+          "what": "searched",
+          "tx": "0x52ad974a703235fdcaccef02de40c7747321cf4815366373b327549fc1c75cfc",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0xd9bc247c22c748c0488598125b7f24838a4a59cb3d2ef8f246ea04c6b290f242",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0xdabdb508520cef1ae799d5c23600c6ce76b3df9abedfecaff772bf94eeb0d18e",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0xbfc2811438200923ffff665b4c8c8c94615a1bccc6c1d372c3240ba4193080d1",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0x195a3f464eba450c1d40ab37c25180faeb2e4c85e3c0f764b037447e98b10f48",
+          "gas": 340557
+        },
+        {
+          "what": "paid",
+          "tx": "0xb1eb5854ebf818652ee3a2b4b6461b0fe31e74875a721e9bdd7f2864f336c79d",
+          "gas": 2232132
+        },
+        {
+          "what": "paid",
+          "tx": "0xa9b2e2b6ced12ccebdcbd75d2eb75f8af2514bdaff61b331592f64ae87aa6f3f",
+          "gas": 719491
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "envelopes": [
+        {
+          "who": "deployer",
+          "member": "0x05733b467A8b2d284B3aE7952cb8814C8FE58C9E",
+          "tx": "0x5f451553db9be4646da386c33303fa904dacf61cf9b18c8b2dfcdf292596cf57",
+          "gas": 978910
+        },
+        {
+          "who": "ada",
+          "member": "0xE510A51fb1361607EcDA86c2eD83eF5fc387aE6D",
+          "tx": "0x23e01a0cff3b8f140769d1d592bd602078684cb7c070e40d1667a850025af05a",
+          "gas": 961822
+        },
+        {
+          "who": "ben",
+          "member": "0xae3E65495F7BcFf0eBB325fC7eA8Dc7b30aE69a4",
+          "tx": "0x61386e8f28f68fe121fddc9f17d64fb1cdb03bdc0cd674599dc7331ef58f968a",
+          "gas": 961810
+        },
+        {
+          "who": "cleo",
+          "member": "0x4A82ef8ABf910E28f845B551e942CD27dfC9e993",
+          "tx": "0x8aaa734f167e7c49bf446cb3e076f8726bbab6bbea327a7ccd102076ae76a4dc",
+          "gas": 961786
+        },
+        {
+          "who": "dov",
+          "member": "0x6089043c5f9A0246f54Ca38C11FdAC6557535796",
+          "tx": "0x2eae5d0525455c717a9ac0586c93777c4e846b6d7ad04a67453c9ee6af623826",
+          "gas": 961822
+        }
+      ],
+      "work": [
+        {
+          "what": "closed",
+          "tx": "0xf2d22edbfa7a8949b6e32e299d1975cf95109c098865635a600f82edd6648ad9",
+          "gas": 244071
+        },
+        {
+          "what": "searched",
+          "tx": "0xa791f4afb34bed80d0ddc973d0aa6555bf80bb4284c5eeb3cc18095b86ed7c02",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0x00313faba16bfb15b01d8951b807dd09c4671e796c54a7ec0d45ba6656fe3dd4",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0x3f617e16e6a085610cba332d17568f1f456c903ffaa854c49b6a3bf3732e5cb3",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0xc7d775951a603ba41152d9d274ecb21b268a9644d86660290646209288fde3d1",
+          "gas": 550731
+        },
+        {
+          "what": "searched",
+          "tx": "0xede5c3284e8d8f4ee9e098e2b900b31cd9df6444cb1b541cd7bd1dacf3f38443",
+          "gas": 340557
+        },
+        {
+          "what": "paid",
+          "tx": "0x67a0ff55120fd62d343a313a7533907083b64f743e85e4d825bcf144ed6df42c",
+          "gas": 2232132
+        },
+        {
+          "what": "paid",
+          "tx": "0x369762e67f35664153ff0b1c4ee1b3eba85fd4a35328704b2aa3881359ddc813",
+          "gas": 719491
+        }
+      ]
+    }
+  ],
+  "opened": [],
+  "terms": {
+    "maxAsk": 300,
+    "seasonCap": 900,
+    "quorum": 5
+  },
+  "fund": "0xc7dAdf23022Edd3Abe3C828d4AA7b1AFe71c2E53",
+  "funded_deployer": true,
+  "funded_ada": true,
+  "funded_ben": true,
+  "funded_cleo": true,
+  "funded_dov": true
+}
