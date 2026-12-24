@@ -84,7 +84,8 @@ Not done:
 
 - **No decryption has succeeded on the public testnet yet.** On 2026-12-24 Zama's testnet gateway had not decrypted the
   wallets' own envelopes after about an hour of retries. So the amounts in the recorded rounds are still sealed, and no
-  report has been published for that fund. Decrypting and reporting have only run on a local chain with mock encryption.
+  report has been published for that fund. Decrypting, reporting and cashing out have only run on a local chain with mock
+  encryption.
 - No audit. Test tokens only.
 
 ## Limits
