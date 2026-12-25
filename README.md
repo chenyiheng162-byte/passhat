@@ -64,7 +64,8 @@ stuck. `npm run simulate:blocked` replays it on live testnet state, with the tok
 | Value | Who |
 |---|---|
 | Your gift, ask, payout and season count | You |
-| Hat, ceiling, running totals | Nobody, unless a report or a closing share reveals them |
+| Ceiling | Never decrypted. A member whose ask was cut can tell it from their own payout |
+| Hat, running totals | Nobody, unless a report or a closing share reveals them |
 | Totals in a report | Everyone, after three new finished rounds |
 
 ## Status
