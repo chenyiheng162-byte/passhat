@@ -58,8 +58,10 @@ button.choice:hover:not(:disabled) { background: #fff; border-color: var(--ink);
 .choice img { width: 2rem; height: 2rem; }
 .choice small { display: block; font-weight: 400; color: var(--soft); }
 
-.hero { display: grid; gap: 1rem; padding: clamp(1.25rem, 4vw, 3rem) 0 2rem; }
-.hero h1 { max-width: 20ch; }
+.hero { display: grid; gap: 1rem; padding: clamp(1.25rem, 2vw, 1.5rem) 0 1.75rem; }
+.hero h1 { max-width: 28ch; }
+.hero .lead { max-width: 56rem; }
+#seal-title { scroll-margin-top: 1.5rem; }
 .practice { background: var(--sheet); border-radius: 12px; padding: clamp(1rem, 3vw, 2rem); }
 .practice-head { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; align-items: baseline; margin-bottom: 1.25rem; }
 .practice-body { display: grid; grid-template-columns: minmax(17rem, 5fr) 8fr; gap: 1.5rem 2.5rem; }
@@ -89,6 +91,12 @@ button.choice:hover:not(:disabled) { background: #fff; border-color: var(--ink);
 .pair dt { font-family: var(--sans); font-weight: 650; margin-bottom: 0.4rem; }
 .pair dd { margin: 0; }
 .pair p { grid-column: 1 / -1; }
+.pair .plain { font-family: var(--sans); font-variant-numeric: normal; letter-spacing: 0; padding-bottom: 0.4rem; margin-bottom: 0.4rem; border-bottom: 1px dashed currentColor; }
+.refuse { grid-column: 1 / -1; display: grid; gap: 0.7rem; justify-items: start; margin-top: 0.6rem; }
+.refuse h3 { margin: 0; font-size: 1rem; font-weight: 650; }
+.refuse .buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.refused { border-left: 4px solid var(--bad); background: var(--sheet); border-radius: 0 6px 6px 0; padding: 0.7rem 0.9rem; }
+.refused b { color: var(--bad); }
 
 .task ol { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
 .task li { display: grid; grid-template-columns: 1.4rem 1fr auto; gap: 0 0.3rem; font-size: 0.93rem; }
@@ -131,8 +139,9 @@ form.card > label { width: 100%; }
   .members li { grid-template-columns: 1fr auto; }
   .members li .fine { grid-column: 1 / -1; }
   .row-of-envelopes { gap: 0.8rem 0.6rem; }
-  .top { gap: 0.5rem 1rem; }
-  .top nav { gap: 0.2rem 0.9rem; font-size: 0.9rem; }
+  .top { gap: 0.4rem 1rem; justify-content: space-between; padding: 0.7rem 0; }
+  .top nav { order: 1; flex: 1 0 100%; gap: 0.2rem 0.9rem; font-size: 0.9rem; }
+  .top .wallet button { padding: 0.5rem 0.8rem; font-size: 0.9rem; }
   .hero { padding: 0.5rem 0 1.25rem; gap: 0.75rem; }
   .lead { font-size: 1.05rem; }
   .pair { grid-template-columns: 1fr; }

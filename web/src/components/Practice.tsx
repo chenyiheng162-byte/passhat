@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { warmUp } from '../lib/fhe.ts';
 import { ceiling, payouts } from '../lib/rules.ts';
 
 const MAX = 500;
@@ -12,31 +13,35 @@ const OTHERS = [
   { name: 'Tomek', give: 30, ask: 0 },
 ];
 type Choice = 'ask' | 'give' | 'empty';
+export type Envelope = { give: number; ask: number };
+export const FIRST: Envelope = { give: 0, ask: 200 };
 
-export function Practice() {
+/** `onChange` hands the visitor's envelope to the real encryption below. */
+export function Practice({ onChange }: { onChange: (envelope: Envelope) => void }) {
   const [choice, setChoice] = useState<Choice>('ask');
-  const [amount, setAmount] = useState(200);
+  const [amount, setAmount] = useState(FIRST.ask);
   const [stage, setStage] = useState<'fill' | 'handed' | 'paid'>('fill');
   const [peek, setPeek] = useState(false);
 
   const value = Math.min(MAX, Math.max(0, Math.floor(amount) || 0));
   const you = { name: 'You', give: choice === 'give' ? value : 0, ask: choice === 'ask' ? value : 0 };
+  useEffect(() => onChange({ give: you.give, ask: you.ask }), [onChange, you.give, you.ask]);
   const people = [OTHERS[0]!, OTHERS[1]!, you, OTHERS[2]!, OTHERS[3]!, OTHERS[4]!];
   const hat = people.reduce((s, p) => s + p.give, 0);
   const asks = people.map((p) => p.ask);
   const paid = payouts(asks, hat, MAX);
   const yours = paid[2]!;
   const short = asks.reduce((a, b) => a + b, 0) > hat;
-  const pick = (c: Choice) => { setChoice(c); setAmount(c === 'ask' ? 200 : 40); setStage('fill'); setPeek(false); };
+  const pick = (c: Choice) => { setChoice(c); setAmount(c === 'ask' ? FIRST.ask : 40); setStage('fill'); setPeek(false); };
 
   return (
     <section className="practice" aria-labelledby="practice-title">
       <div className="practice-head">
         <h2 id="practice-title">Try a round</h2>
-        <p className="fine">Practice: it runs in this tab with invented people. No chain, no encryption, same payout rule as the contract.</p>
+        <p className="fine">Practice, in this tab, with invented people: no wallet, no chain, no encryption yet. Same payout rule as the contract.</p>
       </div>
       <div className="practice-body">
-        <form className="slip" onSubmit={(e) => { e.preventDefault(); setStage(stage === 'fill' ? 'handed' : 'paid'); }}>
+        <form className="slip" onSubmit={(e) => { e.preventDefault(); void warmUp(); setStage(stage === 'fill' ? 'handed' : 'paid'); }}>
           <p className="slip-title">Your envelope this month</p>
           <div className="segmented" role="radiogroup" aria-label="What goes in">
             {([['ask', 'Ask for help'], ['give', 'Put money in'], ['empty', 'Leave it empty']] as const).map(([c, label]) => (
@@ -63,7 +68,11 @@ export function Practice() {
               {choice === 'ask' && yours === value && yours > 0 && 'That is all you asked for, and nobody knows you asked.'}
               {choice === 'give' && 'Everyone gets a transfer, so yours looks like everyone else’s.'}
               {choice === 'empty' && 'Your empty envelope helped too: it hides the people who asked.'}
+              {choice === 'ask' && value === FIRST.ask && <> <a href="#/run">Round 1 on BNB testnet</a> had the same gifts and asks, and paid {yours} too.</>}
             </div>
+          )}
+          {stage === 'paid' && (
+            <button type="button" onClick={() => document.getElementById('seal-title')?.scrollIntoView({ behavior: 'smooth' })}>Next: seal it for real</button>
           )}
         </form>
 

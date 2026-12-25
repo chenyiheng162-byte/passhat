@@ -5,6 +5,15 @@ import type { Fhe } from './fhe-types.ts';
 
 const cache = new Map<string, Promise<Fhe>>();
 
+/** Starts the downloads sealing needs, so they are there by the time the visitor gets to it. */
+export async function warmUp(): Promise<void> {
+  if (isLocal) return;
+  await (await import('./fhe-keys.ts')).loadKeys();
+}
+export async function warmUpPercent(): Promise<number> {
+  return isLocal ? 100 : (await import('./fhe-keys.ts')).keysPercent();
+}
+
 /** One FHE client per account, created on first use because it pulls in several MB of WASM. */
 export function fheFor(wallet?: WalletClient): Promise<Fhe> {
   const key = wallet?.account?.address ?? 'public';
@@ -15,6 +24,12 @@ export function fheFor(wallet?: WalletClient): Promise<Fhe> {
     cache.set(key, fhe);
   }
   return fhe;
+}
+
+/** Drops the client that has no account, so that the next try starts afresh. */
+export function forgetPublic() {
+  void cache.get('public')?.then((fhe) => fhe.dispose()).catch(() => undefined);
+  cache.delete('public');
 }
 
 async function create(wallet?: WalletClient): Promise<Fhe> {

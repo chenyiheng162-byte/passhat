@@ -11,9 +11,16 @@ the amount does not fix that. Passhat hides whether you asked at all.
 
 ## Try it
 
-Open the web page and play the practice round. It takes about a minute and needs no wallet. It runs in your tab with
-invented people and the same payout rule as the contract. Below it, "Seal two real envelopes" encrypts two opposite
-envelopes in your browser with the Zama Protocol, so you can compare them.
+Open the [web page](https://chenyiheng162-byte.github.io/passhat/). No wallet needed.
+
+1. **Play a practice round.** You ask for 200 and get 120, because the hat was short. It runs in your tab with invented
+   people and the same payout rule as the contract. Then give instead, and see that the others' view stays the same.
+2. **Seal your envelope for real.** Your browser encrypts those numbers with the Zama Protocol, and the live fund contract
+   on BNB testnet accepts them in a dry run (`eth_call`: nothing is signed, sent or stored). A visitor is not a member, so
+   the dry run borrows the address of one of our test members. It also seals the opposite envelope, to compare. The first
+   time, the browser downloads 4.6 MB of key material from Zama; the button shows how far it is.
+3. **See two refusals.** Ask Zama to open another member's ask: its access contract says no. Hand in your envelope from
+   another member's address: the contract reverts with `InvalidSigner`.
 
 Below that, "Check it on the live network" looks at our example fund on BNB testnet, with no wallet. It reads Zama's
 access contract for all 45 numbers in the 15 envelopes (given, asked, paid out): none may be decrypted by the public, and
@@ -92,7 +99,7 @@ Done:
 - A whole round played with `eth_simulateV1` against live BSC testnet state, using envelopes that Zama's testnet relayer
   attested and the confidential USDC Zama runs there. Done with 3 members and with the full 16. Nothing was sent. Results are in `docs/evidence/`.
 - The same with the token's owner blocking a member halfway: the round finishes, and one payment is skipped.
-- Web app: practice round, real encryption, creating and using a fund, reports, cashing out.
+- Web app: practice round, real encryption with a dry run on the live fund, two refusals, creating and using a fund, reports, cashing out.
 
 Not done:
 
@@ -127,7 +134,7 @@ npm ci && npm --prefix web ci
 npm run compile
 npm test
 npm run web:build && npm run check:pages   # headless Chrome, 1280 and 375 px
-LIVE=1 npm run check:pages                 # also seals and checks the example fund with Zama's testnet (read-only, a few minutes)
+LIVE=1 npm run check:pages                 # also seals, tries both refusals and checks the example fund on testnet (read-only, a few minutes)
 npm run check:web                          # clicks a member's whole path on a local chain
 npm run simulate:testnet                   # read-only, against live BSC testnet
 npm run simulate:blocked                   # the same, with one member blocked by the token

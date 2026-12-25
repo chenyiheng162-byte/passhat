@@ -1,9 +1,12 @@
+import { useState } from 'react';
+
 import { deployment, isLocal } from '../lib/chain.ts';
 import { CheckLive } from './CheckLive.tsx';
-import { Practice } from './Practice.tsx';
-import { SealTwo } from './SealTwo.tsx';
+import { FIRST, Practice } from './Practice.tsx';
+import { SealYours } from './SealYours.tsx';
 
 export function Home() {
+  const [envelope, setEnvelope] = useState(FIRST);
   return (
     <main>
       <header className="hero">
@@ -13,8 +16,8 @@ export function Home() {
           same. Some hold money, some ask for money, some are empty. The contract adds them up without opening them.
         </p>
       </header>
-      <Practice />
-      <SealTwo />
+      <Practice onChange={setEnvelope} />
+      <SealYours envelope={envelope} />
       {!isLocal && deployment?.demoFund && <CheckLive fund={deployment.demoFund} />}
       <section className="split">
         <div>

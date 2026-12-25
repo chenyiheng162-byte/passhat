@@ -69,7 +69,7 @@ export function CheckLive({ fund }: { fund: Address }) {
           numbers the fund made public. No wallet, and nothing goes to the chain.
         </p>
         <button className="secondary" disabled={running} onClick={go}>Check the example fund</button>
-        <TaskView task={task} />
+        <TaskView task={task} wallet={false} />
       </div>
       <div className="pair">
         <dl className={access ? 'mono' : 'mono waiting'}>

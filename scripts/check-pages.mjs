@@ -1,6 +1,7 @@
 // Opens the built web app (or a published copy: node scripts/check-pages.mjs https://...) in headless Chrome at desktop
-// and phone width, plays the practice round, and checks that the other pages render. LIVE=1 also seals two real
-// envelopes with Zama's testnet, reads who may decrypt the example fund's envelopes, and has Zama open its two totals.
+// and phone width, plays the practice round, and checks that the other pages render. LIVE=1 also seals the
+// visitor's envelope with Zama's testnet, tries it on the live example fund, provokes both refusals, reads who may
+// decrypt the example fund's envelopes, and has Zama open its two totals. The first seal downloads 4.6 MB from Zama, which can take minutes.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 
@@ -40,11 +41,26 @@ try {
     await page.click('Pass the hat');
     await page.seen('You received a sealed 0.');
     assert.equal(await outside(), asked);
-    if (process.env.LIVE && width === 1280) {
-      await page.click('Seal two real envelopes');
-      await page.seen('Same shape, same size.', 240_000);
+    if (process.env.LIVE) {
+      // Works before anything is sealed.
+      await page.click('Open another member’s ask');
+      await page.seen('stays shut: only that member may open it.', 60_000);
+      const t = Date.now();
+      const sealed = `document.body.innerText.includes('The live contract took your envelope')`;
+      for (let tries = 1; ; tries++) {
+        await page.click('Seal “give 40, ask for 0”');
+        await page.waitFor(`${sealed} || !!document.querySelector('.task .error')`, 'the sealed envelope', 420_000);
+        if (await page.js(sealed)) break;
+        console.log(`    try ${tries}: ${await page.js(`document.querySelector('.task .error').innerText`)}`);
+        assert.ok(tries < 3, 'three tries and no sealed envelope');
+      }
+      console.log(`ok  a real envelope, accepted by the live contract in a dry run after ${((Date.now() - t) / 1000).toFixed(1)} s`);
+      await page.click('Reuse your envelope as someone else');
+      await page.seen('reverted with InvalidSigner', 60_000);
+      console.log('ok  both refusals');
+      await page.seen('same shape, same size', 420_000);
+      await fits('sealed');
       await shot('sealed');
-      console.log('ok  real encryption');
       await page.click('Check the example fund');
       await page.seen('open to anyone: 0');
       await page.seen('to their owner: 45');
