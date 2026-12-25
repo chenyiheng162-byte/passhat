@@ -74,6 +74,8 @@ Done:
   **365** and **330** was paid out, with Zama's signatures checked in the contract. Zama's testnet gateway did not answer
   for several hours after the rounds; decryption went through on 2026-12-25 (UTC). The fund has had 41 transactions from
   members: 15 envelopes, 24 to work the rounds out and pay, 2 for the report.
+- One cash-out on the public testnet: a member wallet [asked](https://testnet.bscscan.com/tx/0x49e0ab5230d14ef5f0a9786af7b5eceb996490cf51724223d1da7de07cf2be84) to turn 10 confidential USDC back, Zama decrypted
+  the amount, and the wrapper [paid out ordinary test USDC](https://testnet.bscscan.com/tx/0x3306630e2ba12b19f6e8d317c026b706cca3957d3954af211d5115d66697e502). See `docs/evidence/cashout-97.json`.
 - Contracts, with tests on Zama's official Hardhat plugin (mock encryption), including 16 members at the highest limit.
 - The same round played four times against live BSC testnet state with the contents moved one place along each time: a
   giver, an asker, an empty envelope and someone who promises more than they hold. Handing in differs by at most 48 gas,
@@ -87,9 +89,8 @@ Done:
 
 Not done:
 
-- Cashing out (turning confidential USDC back into USDC) and closing a fund have only run on a local chain with mock
-  encryption.
-- The web app's wallet buttons (create, hand in, work out, open, report) have been clicked only on a local chain. On the
+- Closing a fund has only run on a local chain with mock encryption.
+- The web app's wallet buttons (create, hand in, work out, open, report, cash out, close) have been clicked only on a local chain. On the
   public testnet a script did these steps with the same contracts and Zama's SDK.
 - No audit. Test tokens only.
 

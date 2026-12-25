@@ -1,0 +1,15 @@
+{
+  "what": "One cash-out on BSC testnet: a scripted member wallet turned confidential USDC back into ordinary test USDC, with Zama decrypting the amount. All wallets are ours.",
+  "date": "2026-12-25",
+  "member": "0xE510A51fb1361607EcDA86c2eD83eF5fc387aE6D",
+  "wrapper": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "amount": "10",
+  "unwrap": {
+    "tx": "0x49e0ab5230d14ef5f0a9786af7b5eceb996490cf51724223d1da7de07cf2be84",
+    "gas": 598533
+  },
+  "finalizeUnwrap": {
+    "tx": "0x3306630e2ba12b19f6e8d317c026b706cca3957d3954af211d5115d66697e502",
+    "gas": 415618
+  }
+}
