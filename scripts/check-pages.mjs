@@ -1,6 +1,6 @@
 // Opens the built web app (or a published copy: node scripts/check-pages.mjs https://...) in headless Chrome at desktop
 // and phone width, plays the practice round, and checks that the other pages render. LIVE=1 also seals two real
-// envelopes with Zama's testnet.
+// envelopes with Zama's testnet, reads who may decrypt the example fund's envelopes, and has Zama open its two totals.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 
@@ -45,6 +45,15 @@ try {
       await page.seen('Same shape, same size.', 240_000);
       await shot('sealed');
       console.log('ok  real encryption');
+      await page.click('Check the example fund');
+      await page.seen('open to anyone: 0');
+      await page.seen('to their owner: 45');
+      await page.seen('to other members: 0');
+      await page.seen('given 365.00', 240_000);
+      await page.seen('paid 330.00');
+      await shot('checked');
+      await fits('live check');
+      console.log('ok  45 numbers open to their owners only, and Zama opens the two totals');
     }
     for (const [hash, text] of [['#/how', 'What it does not protect'], ['#/run', 'Does the gas give anyone away?']]) {
       await page.go(hash);

@@ -15,6 +15,12 @@ Open the web page and play the practice round. It takes about a minute and needs
 invented people and the same payout rule as the contract. Below it, "Seal two real envelopes" encrypts two opposite
 envelopes in your browser with the Zama Protocol, so you can compare them.
 
+Below that, "Check it on the live network" looks at our example fund on BNB testnet, with no wallet. It reads Zama's
+access contract for all 45 numbers in the 15 envelopes (given, asked, paid out): none may be decrypted by the public, and
+each one only by the member it belongs to, out of the five. The fund contract may calculate with all of them and
+the token contract with the gifts and payouts, but the fund has no function that opens a member's number. Then Zama's network decrypts the two
+totals the fund did make public: 365 given and 330 paid out over rounds 1 to 3.
+
 ## How a round works
 
 1. **Hand in.** `handIn(give, ask, proof)` moves the encrypted gift with `confidentialTransferFrom` and stores the
@@ -120,6 +126,7 @@ npm ci && npm --prefix web ci
 npm run compile
 npm test
 npm run web:build && npm run check:pages   # headless Chrome, 1280 and 375 px
+LIVE=1 npm run check:pages                 # also seals and checks the example fund with Zama's testnet (read-only, a few minutes)
 npm run check:web                          # clicks a member's whole path on a local chain
 npm run simulate:testnet                   # read-only, against live BSC testnet
 npm run simulate:blocked                   # the same, with one member blocked by the token

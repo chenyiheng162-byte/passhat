@@ -1,4 +1,5 @@
-import { deployment } from '../lib/chain.ts';
+import { deployment, isLocal } from '../lib/chain.ts';
+import { CheckLive } from './CheckLive.tsx';
 import { Practice } from './Practice.tsx';
 import { SealTwo } from './SealTwo.tsx';
 
@@ -14,6 +15,7 @@ export function Home() {
       </header>
       <Practice />
       <SealTwo />
+      {!isLocal && deployment?.demoFund && <CheckLive fund={deployment.demoFund} />}
       <section className="split">
         <div>
           <h2>Use it with your group</h2>
