@@ -58,7 +58,7 @@ export function Run() {
       {data.report && (
         <section>
           <h2>Report after round 3</h2>
-          <p>Given in total: {data.report.given}. Paid out in total: {data.report.paid}. {live && `Zama’s network took ${data.report.waited} seconds to decrypt it.`} The contract checked the signatures: {tx(data.report.tx)}</p>
+          <p>Given in total: {data.report.given}. Paid out in total: {data.report.paid}. {live && 'Zama’s testnet was hours behind after these rounds, so this came later.'} The contract checked the signatures: {tx(data.report.tx)}</p>
         </section>
       )}
       <SameTrace />
