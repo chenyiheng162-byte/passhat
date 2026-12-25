@@ -69,6 +69,11 @@ Done:
 - Three rounds on that fund with five scripted wallets, all ours: 15 envelopes handed in, and every round was worked out
   and paid on chain. All transactions are listed on the web app's "full round" page and in
   `docs/evidence/progress-97.json`.
+- Decryption on the public testnet. Each of the five wallets opened its own envelopes, and the fund's report was
+  [asked for](https://testnet.bscscan.com/tx/0xd98cab8a8c1d10261d84d49f8b6d5126c9c7c9ffd5ba46d9b0c9d8c747f78286) and [published](https://testnet.bscscan.com/tx/0x2608ad55efa2cae8f50876ea590db31475ddaaffd1beec960c90b2ea52aaed00): over the three rounds members gave
+  **365** and **330** was paid out, with Zama's signatures checked in the contract. Zama's testnet gateway did not answer
+  for several hours after the rounds; decryption went through on 2026-12-25 (UTC). The fund has had 41 transactions from
+  members: 15 envelopes, 24 to work the rounds out and pay, 2 for the report.
 - Contracts, with tests on Zama's official Hardhat plugin (mock encryption), including 16 members at the highest limit.
 - The same round played four times against live BSC testnet state with the contents moved one place along each time: a
   giver, an asker, an empty envelope and someone who promises more than they hold. Handing in differs by at most 48 gas,
@@ -82,10 +87,10 @@ Done:
 
 Not done:
 
-- **No decryption has succeeded on the public testnet yet.** On 2026-12-24 Zama's testnet gateway had not decrypted the
-  wallets' own envelopes after about an hour of retries. So the amounts in the recorded rounds are still sealed, and no
-  report has been published for that fund. Decrypting, reporting and cashing out have only run on a local chain with mock
+- Cashing out (turning confidential USDC back into USDC) and closing a fund have only run on a local chain with mock
   encryption.
+- The web app's wallet buttons (create, hand in, work out, open, report) have been clicked only on a local chain. On the
+  public testnet a script did these steps with the same contracts and Zama's SDK.
 - No audit. Test tokens only.
 
 ## Limits

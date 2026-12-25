@@ -279,12 +279,123 @@
       ]
     }
   ],
-  "opened": [],
+  "opened": [
+    {
+      "round": 1,
+      "who": "deployer",
+      "give": "90",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 1,
+      "who": "ada",
+      "give": "0",
+      "ask": 60,
+      "paid": "60"
+    },
+    {
+      "round": 1,
+      "who": "ben",
+      "give": "60",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 1,
+      "who": "cleo",
+      "give": "0",
+      "ask": 200,
+      "paid": "120"
+    },
+    {
+      "round": 1,
+      "who": "dov",
+      "give": "30",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 2,
+      "who": "deployer",
+      "give": "0",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 2,
+      "who": "ada",
+      "give": "20",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 2,
+      "who": "ben",
+      "give": "100",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 2,
+      "who": "cleo",
+      "give": "0",
+      "ask": 45,
+      "paid": "45"
+    },
+    {
+      "round": 2,
+      "who": "dov",
+      "give": "0",
+      "ask": 80,
+      "paid": "75"
+    },
+    {
+      "round": 3,
+      "who": "deployer",
+      "give": "40",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 3,
+      "who": "ada",
+      "give": "0",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 3,
+      "who": "ben",
+      "give": "0",
+      "ask": 30,
+      "paid": "30"
+    },
+    {
+      "round": 3,
+      "who": "cleo",
+      "give": "0",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 3,
+      "who": "dov",
+      "give": "25",
+      "ask": 0,
+      "paid": "0"
+    }
+  ],
   "terms": {
     "maxAsk": 300,
     "seasonCap": 900,
     "quorum": 5
   },
   "fund": "0xc7dAdf23022Edd3Abe3C828d4AA7b1AFe71c2E53",
-  "note": "Every transaction below is on chain. Some values are still waiting for Zama’s testnet to decrypt them, so they are missing here."
+  "report": {
+    "given": "365",
+    "paid": "330",
+    "tx": "0x2608ad55efa2cae8f50876ea590db31475ddaaffd1beec960c90b2ea52aaed00",
+    "waited": 3
+  }
 }

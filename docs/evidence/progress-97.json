@@ -10,31 +10,46 @@
           "who": "deployer",
           "member": "0x05733b467A8b2d284B3aE7952cb8814C8FE58C9E",
           "tx": "0xbc4e109a20d69284ae7786158bdae89c19d92c8a1fca827c3a9e4d4552f79e96",
-          "gas": 986301
+          "gas": 986301,
+          "give": "0x038fd061b56d1207f84235165fc03024c9a853d7f5ff00000000000000610500",
+          "ask": "0x0c18f9a651d4541d2f2073478b0078f6de2db1abc4ff00000000000000610400",
+          "paid": "0xf7e1b6d689389c08fb81f6c6c3e540a17bcd443323ff00000000000000610500"
         },
         {
           "who": "ada",
           "member": "0xE510A51fb1361607EcDA86c2eD83eF5fc387aE6D",
           "tx": "0x28947f8c83c025ca312ec399213d293bbf8d804a4c5456c032a6afe602b24f77",
-          "gas": 943812
+          "gas": 943812,
+          "give": "0x99f00ca613ad38d8f4788336f99ae9e7c8740502aaff00000000000000610500",
+          "ask": "0x717d66649a3808533ec2349e45bf3c4273c26ba076ff00000000000000610400",
+          "paid": "0xe833f6b4f948382054bb20a458fd78531fd3e95a4fff00000000000000610500"
         },
         {
           "who": "ben",
           "member": "0xae3E65495F7BcFf0eBB325fC7eA8Dc7b30aE69a4",
           "tx": "0x628ba40fa290a17f58ad6c5ec7fa941735d5decade61ef17761b0aa66443022b",
-          "gas": 943800
+          "gas": 943800,
+          "give": "0x1fbb052d04dda1ce846508aa0130f92e2d5cc99129ff00000000000000610500",
+          "ask": "0x41063683fa5b207616c965da26d1c9cb1039a8f720ff00000000000000610400",
+          "paid": "0x2c983b219c2b44e40cd47972a3b80b1facaeed4be1ff00000000000000610500"
         },
         {
           "who": "cleo",
           "member": "0x4A82ef8ABf910E28f845B551e942CD27dfC9e993",
           "tx": "0x7c9a4f4e9643c72c1cd00a1ba269b4406c844c44038a1ce8aee667280598c5cc",
-          "gas": 943788
+          "gas": 943788,
+          "give": "0x6af70c27747fae2c1d1d902d19de14947e84c12b78ff00000000000000610500",
+          "ask": "0x9971913504b683539f57a81e042b4eb7250414fb00ff00000000000000610400",
+          "paid": "0x05602f560348d641bacb80bc7dbab75e3421e7c3d2ff00000000000000610500"
         },
         {
           "who": "dov",
           "member": "0x6089043c5f9A0246f54Ca38C11FdAC6557535796",
           "tx": "0xac0777d6f27b8b176922d9f86c1e2c961866d822e256800721cf0cb29ef18cf2",
-          "gas": 943812
+          "gas": 943812,
+          "give": "0xcee529a99d2f7618d12b839758c747dd6c20bead76ff00000000000000610500",
+          "ask": "0xc25544097998e9590ac98bc71ca51e5b9df54520d1ff00000000000000610400",
+          "paid": "0x4b7abda956d4002f6718e56f8ebeb5372dc928dd9eff00000000000000610500"
         }
       ],
       "work": [
@@ -87,31 +102,46 @@
           "who": "deployer",
           "member": "0x05733b467A8b2d284B3aE7952cb8814C8FE58C9E",
           "tx": "0x304ea007c16870d9fb7fe0a5ab6f6383b0ff8f7840009f17ae4be50fc3500ca5",
-          "gas": 978922
+          "gas": 978922,
+          "give": "0x0a8764c5eb50c81ff2452a5a8e73ab751fc1aef6d1ff00000000000000610500",
+          "ask": "0xa969dbfeecd2ef3db5317232fd2cc292d488fd2de1ff00000000000000610400",
+          "paid": "0x2f1a08b9779b97e435914c180f335cb4aeb40d7f4fff00000000000000610500"
         },
         {
           "who": "ada",
           "member": "0xE510A51fb1361607EcDA86c2eD83eF5fc387aE6D",
           "tx": "0x6770df23c040cdf6873d164a1cad90fcb6dc5c2b2c7b1bacbe0eddb42f662c5d",
-          "gas": 961822
+          "gas": 961822,
+          "give": "0xe2b80ad1cd5609d78d577718ca154eb1e69186614bff00000000000000610500",
+          "ask": "0x75edb4dd32440a3830e3dacc3787baa5300aa33a72ff00000000000000610400",
+          "paid": "0x6a169233a1354f3f94f6518fad6edea7b5ca696e1cff00000000000000610500"
         },
         {
           "who": "ben",
           "member": "0xae3E65495F7BcFf0eBB325fC7eA8Dc7b30aE69a4",
           "tx": "0x70985fcdf333930fc4b63ccc1ee2f2f590e64e85aae250bc2172540552a815a3",
-          "gas": 962012
+          "gas": 962012,
+          "give": "0x279fd79acbab21080b6cd92038aabe3344f640b476ff00000000000000610500",
+          "ask": "0x3574cce91d6897b268945aa37db484cd91e679308bff00000000000000610400",
+          "paid": "0x3b22e34a29e35b0e370a449c8e2aa904d2c8d59d68ff00000000000000610500"
         },
         {
           "who": "cleo",
           "member": "0x4A82ef8ABf910E28f845B551e942CD27dfC9e993",
           "tx": "0xe47439151647895225c56834679006558548a2b8b6ec44e1e20df0407770fd75",
-          "gas": 962048
+          "gas": 962048,
+          "give": "0x38b943f1e04e6a22992e2213105ead121177c622adff00000000000000610500",
+          "ask": "0xf28ef3a21a8e9e85f4ee49b3024a4277bcb793ba4aff00000000000000610400",
+          "paid": "0x85fea04402caa8eedb0bd442143d5c6aef1cd64980ff00000000000000610500"
         },
         {
           "who": "dov",
           "member": "0x6089043c5f9A0246f54Ca38C11FdAC6557535796",
           "tx": "0x1ce5799d96705a7c6a047f8cbbc43e3b5952d1ceb59aeb6eb598d100712c8a9d",
-          "gas": 962048
+          "gas": 962048,
+          "give": "0xd36209baaf175c9af33472265d11f95f624e9ab49fff00000000000000610500",
+          "ask": "0xbda1b0c6ce7af241c1eb65c316430c3202e06d2507ff00000000000000610400",
+          "paid": "0x0e8e3a1c1018bc76a95bd4ab4893803d50b53e70d1ff00000000000000610500"
         }
       ],
       "work": [
@@ -164,31 +194,46 @@
           "who": "deployer",
           "member": "0x05733b467A8b2d284B3aE7952cb8814C8FE58C9E",
           "tx": "0x5f451553db9be4646da386c33303fa904dacf61cf9b18c8b2dfcdf292596cf57",
-          "gas": 978910
+          "gas": 978910,
+          "give": "0xc6f5fb2989cdbc2d137554add05c0212d51658fb1cff00000000000000610500",
+          "ask": "0x5fe92db7ce2157b395d2670bc2714f7e057bcb7813ff00000000000000610400",
+          "paid": "0xdef212a9daf6074a28a017c0198258cc1a6bdc1c63ff00000000000000610500"
         },
         {
           "who": "ada",
           "member": "0xE510A51fb1361607EcDA86c2eD83eF5fc387aE6D",
           "tx": "0x23e01a0cff3b8f140769d1d592bd602078684cb7c070e40d1667a850025af05a",
-          "gas": 961822
+          "gas": 961822,
+          "give": "0x6b0dd01f86d6f7263d4ca41c7b56050050af7c0f81ff00000000000000610500",
+          "ask": "0xd32275060713fa6b02addd0558093477a8ff271222ff00000000000000610400",
+          "paid": "0x0e571c2822cf2db7cac55f614246566cceda1714caff00000000000000610500"
         },
         {
           "who": "ben",
           "member": "0xae3E65495F7BcFf0eBB325fC7eA8Dc7b30aE69a4",
           "tx": "0x61386e8f28f68fe121fddc9f17d64fb1cdb03bdc0cd674599dc7331ef58f968a",
-          "gas": 961810
+          "gas": 961810,
+          "give": "0xe8f6252e8f4b3a32d942741ac7826bdb942979a219ff00000000000000610500",
+          "ask": "0xed5f91534995db3a06830fadd34c1136a545e26135ff00000000000000610400",
+          "paid": "0xddedda564ced2124896ab6b83613477bfff779548eff00000000000000610500"
         },
         {
           "who": "cleo",
           "member": "0x4A82ef8ABf910E28f845B551e942CD27dfC9e993",
           "tx": "0x8aaa734f167e7c49bf446cb3e076f8726bbab6bbea327a7ccd102076ae76a4dc",
-          "gas": 961786
+          "gas": 961786,
+          "give": "0x1e6433fa97d3b4570fb0a9390cca46f3113692eaa6ff00000000000000610500",
+          "ask": "0x525de1a0bc8146b07aab5b214282e2b695fdcbf0a5ff00000000000000610400",
+          "paid": "0x72559b65de0275d9fca575b64cf5e155356f8271c4ff00000000000000610500"
         },
         {
           "who": "dov",
           "member": "0x6089043c5f9A0246f54Ca38C11FdAC6557535796",
           "tx": "0x2eae5d0525455c717a9ac0586c93777c4e846b6d7ad04a67453c9ee6af623826",
-          "gas": 961822
+          "gas": 961822,
+          "give": "0x853f8bf1f0d0615459943e28970391e7c8c90b8dc5ff00000000000000610500",
+          "ask": "0x6c86c68e1d2f8d5be83fb6b9b14cdbfabfffe351ffff00000000000000610400",
+          "paid": "0xf908bdd07a11fc4e72ad5800dfaf9563d3b1fba8d0ff00000000000000610500"
         }
       ],
       "work": [
@@ -235,7 +280,113 @@
       ]
     }
   ],
-  "opened": [],
+  "opened": [
+    {
+      "round": 1,
+      "who": "deployer",
+      "give": "90",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 1,
+      "who": "ada",
+      "give": "0",
+      "ask": 60,
+      "paid": "60"
+    },
+    {
+      "round": 1,
+      "who": "ben",
+      "give": "60",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 1,
+      "who": "cleo",
+      "give": "0",
+      "ask": 200,
+      "paid": "120"
+    },
+    {
+      "round": 1,
+      "who": "dov",
+      "give": "30",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 2,
+      "who": "deployer",
+      "give": "0",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 2,
+      "who": "ada",
+      "give": "20",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 2,
+      "who": "ben",
+      "give": "100",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 2,
+      "who": "cleo",
+      "give": "0",
+      "ask": 45,
+      "paid": "45"
+    },
+    {
+      "round": 2,
+      "who": "dov",
+      "give": "0",
+      "ask": 80,
+      "paid": "75"
+    },
+    {
+      "round": 3,
+      "who": "deployer",
+      "give": "40",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 3,
+      "who": "ada",
+      "give": "0",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 3,
+      "who": "ben",
+      "give": "0",
+      "ask": 30,
+      "paid": "30"
+    },
+    {
+      "round": 3,
+      "who": "cleo",
+      "give": "0",
+      "ask": 0,
+      "paid": "0"
+    },
+    {
+      "round": 3,
+      "who": "dov",
+      "give": "25",
+      "ask": 0,
+      "paid": "0"
+    }
+  ],
   "terms": {
     "maxAsk": 300,
     "seasonCap": 900,
@@ -246,5 +397,11 @@
   "funded_ada": true,
   "funded_ben": true,
   "funded_cleo": true,
-  "funded_dov": true
+  "funded_dov": true,
+  "report": {
+    "given": "365",
+    "paid": "330",
+    "tx": "0x2608ad55efa2cae8f50876ea590db31475ddaaffd1beec960c90b2ea52aaed00",
+    "waited": 3
+  }
 }
