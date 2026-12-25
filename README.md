@@ -108,6 +108,21 @@ Not done:
   public testnet a script did these steps with the same contracts and Zama's SDK.
 - No audit. Test tokens only.
 
+## Towards mainnet
+
+Zama's Protocol is open to developers on BNB testnet, with BNB mainnet announced for 2027. What that means here:
+
+- **The contracts need no change.** They pick Zama's addresses by chain id, and BNB mainnet is in the list. In a read-only
+  simulation on BNB mainnet the same bytecode deploys, creates a fund, and gets its first encrypted number from Zama's
+  coprocessor there (`npm run simulate:mainnet`, `docs/evidence/simulated-mainnet-start.json`). Ordinary USDC stood in for the
+  confidential token, and handing in was not part of it: that needs Zama's mainnet relayer.
+- **It is cheap to run.** Round 1 on testnet took 10.8 million gas for five members: about 0.95 million for each envelope and 6.1 million
+  to work it out and pay. At 0.05 gwei, the price a BNB mainnet node quoted on 2026-12-25, that is about 0.00054 BNB for the whole group. Zama's own fees
+  are not in that number.
+- **To switch the app over**: deploy the factory with the mainnet confidential USDC, and change the chain in
+  `web/src/lib/chain.ts`, `fhe-zama.ts` and `fhe-keys.ts` and the addresses in `web/src/deployments.json`.
+- **Before real money**: an audit, the wallet buttons and closing a fund tried on the public testnet, and a first group with low limits.
+
 ## Limits
 
 - Member addresses are public, and so is whether each one handed in an envelope. If only people in need turn up, the
@@ -138,6 +153,7 @@ LIVE=1 npm run check:pages                 # also seals, tries both refusals and
 npm run check:web                          # clicks a member's whole path on a local chain
 npm run simulate:testnet                   # read-only, against live BSC testnet
 npm run simulate:blocked                   # the same, with one member blocked by the token
+npm run simulate:mainnet                   # read-only: do the contracts start on BNB mainnet?
 npm run compare:testnet                    # read-only; 16 envelopes, 10 to 20 minutes
 ```
 

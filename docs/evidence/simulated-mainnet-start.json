@@ -1,0 +1,22 @@
+{
+  "what": "eth_simulateV1 against BNB mainnet (chain 56); nothing was sent. Ordinary USDC stands in for a confidential token.",
+  "date": "2026-12-25T10:34:19.189Z",
+  "block": 141393336,
+  "calls": [
+    {
+      "call": "deploy factory",
+      "status": "success",
+      "gas": 3354290,
+      "zama": []
+    },
+    {
+      "call": "create fund",
+      "status": "success",
+      "gas": 2778275,
+      "zama": [
+        "coprocessor",
+        "access contract"
+      ]
+    }
+  ]
+}

@@ -94,8 +94,8 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
           {!peek && (
             <p className="fine">
               {stage === 'paid'
-                ? 'Six envelopes in, six transfers out, every amount encrypted. Change what is in yours and try again: this side stays the same.'
-                : 'Every envelope holds two encrypted numbers, one to give and one to ask, so they all look alike.'}
+                ? 'Six envelopes in, six transfers out, and no amounts. Change what is in yours and try again: this side stays the same.'
+                : 'Every envelope holds two numbers, one to give and one to ask. In a real fund both are encrypted, so they all look alike.'}
             </p>
           )}
           {peek && (

@@ -157,6 +157,9 @@ export function SealYours({ envelope }: { envelope: Envelope }) {
         </p>
         <button disabled={seal.running} onClick={go}>{seal.running ? seal.task?.steps[0]?.state === 'doing' && loaded < 100 ? `Loading, ${loaded}%` : `Sealing, ${seconds}s` : `Seal “${says(envelope).toLowerCase()}”`}</button>
         <TaskView task={seal.task} wallet={false} />
+        {fund && seal.task?.error && (
+          <p className="fine">Meanwhile, <a href="#/run">three rounds recorded on BNB testnet</a> show the whole path, with a link to every transaction.</p>
+        )}
         {mine?.accepted && (
           <p className="answer" role="status">
             <b>Accepted.</b> The live contract took your envelope and saw only the encrypted numbers.

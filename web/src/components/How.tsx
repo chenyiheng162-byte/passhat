@@ -33,6 +33,8 @@ export function How() {
         <li>Nobody checks whether a need is real. The limits per round and season cap what one person can take.</li>
         <li>Privacy rests on Zama’s key network not colluding to decrypt. This contract has not been audited. Use test tokens.</li>
       </ul>
+      <h2>Could it run on mainnet?</h2>
+      <p>The contracts need no change: in a read-only simulation the same bytecode starts a fund on BNB mainnet, using Zama’s contracts there. A round for five members took 10.8 million gas on testnet, about 0.00054 BNB at 0.05 gwei, without Zama’s own fees. Still missing before real money: Zama opening its BNB mainnet, a confidential dollar there, and an audit.</p>
     </main>
   );
 }

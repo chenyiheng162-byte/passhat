@@ -24,6 +24,15 @@ export function duration(seconds: number): string {
   return `${s}s`;
 }
 
+/** Did a service fail to answer, as opposed to a contract or a wallet saying no? Names the one that did, if it can. */
+function offline(error: unknown): string | undefined {
+  const parts: string[] = [];
+  for (let e = error as { message?: string; cause?: unknown } | undefined, n = 0; e && n < 6; e = e.cause as typeof e, n++) parts.push(e.message ?? '');
+  const all = parts.join('\n');
+  if (!/failed to fetch|fetch \S+ failed|load failed|networkerror|http request failed|http error|request took too long/i.test(all)) return undefined;
+  return /publicnode|bnbchain/i.test(all) ? 'BNB testnet’s public node' : /zama|status: \d/i.test(all) ? 'Zama’s testnet' : 'The testnet';
+}
+
 export function errorText(error: unknown): string {
   const e = error as { shortMessage?: string; message?: string; code?: number; cause?: { code?: number } };
   if (e.code === 4001 || e.cause?.code === 4001) return 'You declined the request in your wallet. Nothing was sent.';
@@ -31,5 +40,7 @@ export function errorText(error: unknown): string {
   if (/insufficient funds|exceeds the balance/i.test(text)) {
     return 'This wallet has no tBNB for gas. Get some from a BSC testnet faucet (docs.bnbchain.org lists them), then try again.';
   }
+  const silent = offline(error);
+  if (silent) return `${silent} is not answering right now, or your connection dropped. Press the button again in a minute.`;
   return text.split('\n')[0]!.slice(0, 280);
 }
