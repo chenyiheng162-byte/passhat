@@ -15,7 +15,7 @@ type Props = {
 export function WalletButton({ wallet, open, setOpen, onChange }: Props) {
   const [found, setFound] = useState<Found[]>([]);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(
@@ -45,12 +45,14 @@ export function WalletButton({ wallet, open, setOpen, onChange }: Props) {
             className="quiet mono"
             title={wallet.address}
             onClick={async () => {
-              await navigator.clipboard.writeText(wallet.address);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
+              // Some in-app browsers and permission settings refuse the clipboard.
+              const said = await navigator.clipboard.writeText(wallet.address)
+                .then(() => 'Address copied', () => 'Could not copy');
+              setCopied(said);
+              setTimeout(() => setCopied(''), 1500);
             }}
           >
-            {copied ? 'Address copied' : short(wallet.address)}
+            {copied || short(wallet.address)}
           </button>
           <button className="quiet" onClick={() => onChange(undefined)}>Disconnect</button>
         </>
