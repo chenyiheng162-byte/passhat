@@ -16,3 +16,13 @@ export function payouts(asks: number[], hat: number, maxAsk: number): number[] {
   const level = ceiling(cut, hat, maxAsk);
   return cut.map((a) => Math.min(a, level));
 }
+
+/** The practice amount as the contract would take it: whole tokens, 0..max. NaN (empty box) is 0. */
+export function wholeAmount(amount: number, max: number): number {
+  return Math.min(max, Math.max(0, Math.floor(amount) || 0));
+}
+
+/** Is a sealed envelope still the one the visitor has filled in? If not, its result is stale. */
+export function sameEnvelope(a: { give: number; ask: number }, b: { give: number; ask: number }): boolean {
+  return a.give === b.give && a.ask === b.ask;
+}

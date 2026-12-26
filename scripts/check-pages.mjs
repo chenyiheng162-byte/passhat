@@ -30,17 +30,21 @@ try {
     // The two choices must leave the public side identical.
     await page.click('Seal and hand in');
     await page.click('Pass the hat');
-    await page.seen('You received 120.');
+    await page.seen('You received 120 test USDC.');
     const asked = await outside();
     await page.click('Peek inside');
-    await page.seen('up to a ceiling of 120');
+    await page.seen('up to a ceiling of 120 test USDC');
     await fits('practice');
     await shot('peek');
     await page.js(`document.querySelectorAll('input[name=choice]')[1].click()`);
     await page.click('Seal and hand in');
     await page.click('Pass the hat');
-    await page.seen('You received a sealed 0.');
+    await page.seen('You received a sealed 0 test USDC.');
     assert.equal(await outside(), asked);
+    // Changing the amount after a result must clear that result, not leave it describing old numbers.
+    await page.js(`(() => { const i = document.querySelector('#practice-amount'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '55'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await page.seen('Seal and hand in');
+    assert.ok(!(await page.js(`document.body.innerText.includes('You received a sealed 0')`)), 'stale practice result still shown after changing the amount');
     if (process.env.LIVE) {
       // Works before anything is sealed.
       await page.click('Open another member’s ask');
@@ -48,7 +52,7 @@ try {
       const t = Date.now();
       const sealed = `document.body.innerText.includes('The live contract took your envelope')`;
       for (let tries = 1; ; tries++) {
-        await page.click('Seal “give 40, ask for 0”');
+        await page.click('Seal “give 40 test USDC, ask for 0 test USDC”');
         await page.waitFor(`${sealed} || !!document.querySelector('.task .error')`, 'the sealed envelope', 420_000);
         if (await page.js(sealed)) break;
         console.log(`    try ${tries}: ${await page.js(`document.querySelector('.task .error').innerText`)}`);

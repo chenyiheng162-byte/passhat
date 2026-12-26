@@ -1,0 +1,46 @@
+// Unit tests for finding Chrome (scripts/browser.mjs): check:pages must work on a plain Linux box,
+// in a root container, and with Playwright's Chromium cache, not only where /usr/bin/google-chrome exists.
+// Run with: node --test test/browser.mjs  (also part of `npm test`, which CI runs)
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { chromeArgs, chromeCandidates, findChrome } from '../scripts/browser.mjs';
+
+test('CHROME= wins over every detected path', () => {
+  assert.deepEqual(chromeCandidates({ env: { CHROME: '/opt/my/chrome' } }), ['/opt/my/chrome']);
+  assert.equal(findChrome({ env: { CHROME: '/opt/my/chrome' }, exists: () => true }), '/opt/my/chrome');
+});
+
+test('Linux system paths are probed', () => {
+  const found = findChrome({
+    env: {}, home: '/home/nobody', readdir: () => { throw new Error('no cache'); },
+    exists: (path) => path === '/usr/bin/chromium-browser',
+  });
+  assert.equal(found, '/usr/bin/chromium-browser');
+});
+
+test('Playwright cache is probed, newest build first', () => {
+  const home = '/home/tester';
+  const readdir = (root) => {
+    if (root === `${home}/.cache/ms-playwright`) return ['chromium-1140', 'chromium-1200', 'ffmpeg-1011'];
+    throw new Error('missing');
+  };
+  const candidates = chromeCandidates({ env: {}, home, readdir });
+  const playwright = candidates.filter((path) => path.includes('ms-playwright'));
+  assert.equal(playwright[0], `${home}/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome`);
+  const found = findChrome({
+    env: {}, home, readdir,
+    exists: (path) => path === `${home}/.cache/ms-playwright/chromium-1140/chrome-linux64/chrome`,
+  });
+  assert.equal(found, `${home}/.cache/ms-playwright/chromium-1140/chrome-linux64/chrome`);
+});
+
+test('no Chrome anywhere gives undefined, so the caller can say how to set CHROME=', () => {
+  assert.equal(findChrome({ env: {}, home: '/home/nobody', readdir: () => [], exists: () => false }), undefined);
+});
+
+test('root gets --no-sandbox, a normal user does not, CHROME_NO_SANDBOX=1 forces it', () => {
+  assert.ok(chromeArgs({ env: {}, uid: 0 }).includes('--no-sandbox'));
+  assert.ok(!chromeArgs({ env: {}, uid: 1000 }).includes('--no-sandbox'));
+  assert.ok(chromeArgs({ env: { CHROME_NO_SANDBOX: '1' }, uid: 1000 }).includes('--no-sandbox'));
+});

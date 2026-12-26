@@ -13,12 +13,13 @@ the amount does not fix that. Passhat hides whether you asked at all.
 
 Open the [web page](https://chenyiheng162-byte.github.io/passhat/). No wallet needed.
 
-1. **Play a practice round.** You ask for 200 and get 120, because the hat was short. It runs in your tab with invented
+1. **Play a practice round.** You ask for 200 test USDC and get 120 test USDC, because the hat was short. It runs in your tab with invented
    people and the same payout rule as the contract. Then give instead, and see that the others' view stays the same.
 2. **Seal your envelope for real.** Your browser encrypts those numbers with the Zama Protocol, and the live fund contract
    on BNB testnet accepts them in a dry run (`eth_call`: nothing is signed, sent or stored). A visitor is not a member, so
    the dry run borrows the address of one of our test members. It also seals the opposite envelope, to compare. The first
-   time, the browser downloads 4.6 MB of key material from Zama; the button shows how far it is.
+   time, the browser downloads about 13 MB in total: the encryption library, plus 4.6 MB of key material from Zama.
+   The button shows how far it is.
 3. **See two refusals.** Ask Zama to open another member's ask: its access contract says no. Hand in your envelope from
    another member's address: the contract reverts with `InvalidSigner`.
 
@@ -26,7 +27,7 @@ Below that, "Check it on the live network" looks at our example fund on BNB test
 access contract for all 45 numbers in the 15 envelopes (given, asked, paid out): none may be decrypted by the public, and
 each one only by the member it belongs to, out of the five. The fund contract may calculate with all of them and
 the token contract with the gifts and payouts, but the fund has no function that opens a member's number. Then Zama's network decrypts the two
-totals the fund did make public: 365 given and 330 paid out over rounds 1 to 3.
+totals the fund did make public: 365 test USDC given and 330 test USDC paid out over rounds 1 to 3.
 
 ## How a round works
 
@@ -38,7 +39,7 @@ totals the fund did make public: 365 given and 330 paid out over rounds 1 to 3.
 3. **Pay everyone.** Every envelope gets one ERC-7984 transfer of `min(ask, L)`, which is an encrypted zero for people
    who asked for nothing. Members do not claim, because only people who were owed something would bother to.
 
-Small asks are met first: 100 in the hat with asks of 20, 90 and 300 pays 20, 40 and 40. This is the uniform rule from
+Small asks are met first: 100 test USDC in the hat with asks of 20, 90 and 300 test USDC pays 20, 40 and 40 test USDC. This is the uniform rule from
 economics. Within a round, asking for a different amount than you need never brings you closer to it; `test/rules.ts`
 checks that exhaustively for small cases. The season limit can still make people save an ask for later.
 
@@ -85,7 +86,7 @@ Done:
   `docs/evidence/progress-97.json`.
 - Decryption on the public testnet. Each of the five wallets opened its own envelopes, and the fund's report was
   [asked for](https://testnet.bscscan.com/tx/0xd98cab8a8c1d10261d84d49f8b6d5126c9c7c9ffd5ba46d9b0c9d8c747f78286) and [published](https://testnet.bscscan.com/tx/0x2608ad55efa2cae8f50876ea590db31475ddaaffd1beec960c90b2ea52aaed00): over the three rounds members gave
-  **365** and **330** was paid out, with Zama's signatures checked in the contract. Zama's testnet gateway did not answer
+  **365 test USDC** and **330 test USDC** was paid out, with Zama's signatures checked in the contract. Zama's testnet gateway did not answer
   for several hours after the rounds; decryption went through on 2026-12-25 (UTC). The fund has had 41 transactions from
   members: 15 envelopes, 24 to work the rounds out and pay, 2 for the report.
 - One cash-out on the public testnet: a member wallet [asked](https://testnet.bscscan.com/tx/0x49e0ab5230d14ef5f0a9786af7b5eceb996490cf51724223d1da7de07cf2be84) to turn 10 confidential USDC back, Zama decrypted
@@ -149,6 +150,7 @@ npm ci && npm --prefix web ci
 npm run compile
 npm test
 npm run web:build && npm run check:pages   # headless Chrome, 1280 and 375 px
+CHROME=/path/to/chrome npm run check:pages # if Chrome is not in a usual place (see below)
 LIVE=1 npm run check:pages                 # also seals, tries both refusals and checks the example fund on testnet (read-only, a few minutes)
 npm run check:web                          # clicks a member's whole path on a local chain
 npm run simulate:testnet                   # read-only, against live BSC testnet
@@ -156,6 +158,11 @@ npm run simulate:blocked                   # the same, with one member blocked b
 npm run simulate:mainnet                   # read-only: do the contracts start on BNB mainnet?
 npm run compare:testnet                    # read-only; 16 envelopes, 10 to 20 minutes
 ```
+
+`check:pages` and `check:web` look for Chrome in the usual places (including Playwright's cache under
+`~/.cache/ms-playwright`); set `CHROME=/path/to/chrome` to point at a specific binary. Running as root adds
+`--no-sandbox` automatically (`CHROME_NO_SANDBOX=1` forces it for other users). If Chrome fails to start, the
+error includes what Chrome printed.
 
 Local app: `npm run chain`, then in another terminal `npm run deploy:local`, `npm run demo:local`, `npm run web:local`.
 
