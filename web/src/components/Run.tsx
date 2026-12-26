@@ -43,13 +43,13 @@ export function Run() {
           </div>
           <p className="fine">Then {r.work.length} transactions worked it out, sent by the first wallet, though anyone can send them: {r.work.map((w, i) => <span key={w.tx}>{i > 0 && ', '}{w.what} {tx(w.tx)}</span>)}.</p>
           <details>
-            <summary>Who gave and who asked?</summary>
+            <summary>Who gave and who asked? (the author’s scripted wallets, opened for this demo)</summary>
             <p className="fine">{data.opened.some((o) => o.round === r.round)
               ? 'You cannot tell from the table. Each wallet decrypted its own envelope for this demo:'
               : 'You cannot tell from the table. The wallets asked Zama’s network to decrypt their own envelopes and are still waiting.'}</p>
             <ul>
               {data.opened.filter((o) => o.round === r.round).map((o) => (
-                <li key={o.who}><span className="mono">{short(r.envelopes.find((e) => e.who === o.who)!.member)}</span>: gave {o.give}, asked for {o.ask}, got {o.paid}</li>
+                <li key={o.who}><span className="mono">{short(r.envelopes.find((e) => e.who === o.who)!.member)}</span>: gave {o.give} test USDC, asked for {o.ask} test USDC, got {o.paid} test USDC</li>
               ))}
             </ul>
           </details>
@@ -58,7 +58,7 @@ export function Run() {
       {data.report && (
         <section>
           <h2>Report after round 3</h2>
-          <p>Given in total: {data.report.given}. Paid out in total: {data.report.paid}. {live && 'Zama’s testnet was hours behind after these rounds, so this came later.'} The contract checked the signatures: {tx(data.report.tx)}</p>
+          <p>Given in total: {data.report.given} test USDC. Paid out in total: {data.report.paid} test USDC. {live && 'Zama’s testnet was hours behind after these rounds, so this came later.'} The contract checked the signatures: {tx(data.report.tx)}</p>
         </section>
       )}
       <SameTrace />

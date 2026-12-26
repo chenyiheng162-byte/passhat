@@ -1,0 +1,79 @@
+// Copy assertions: the words on the page and in the README are part of the product here, because the
+// privacy claim is only as honest as its boundaries. These checks keep the stated download size, the
+// testnet-only boundary, the units and the operating costs from drifting apart again.
+// Run with: node --test test/copy.mjs  (also part of `npm test`, which CI runs)
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const readme = read('README.md');
+const sealYours = read('web/src/components/SealYours.tsx');
+
+test('first-seal download is stated as about 13 MB in total, not just the 4.6 MB of key material', () => {
+  // The page says "about 13 MB the first time"; the README must say the same, and must not present
+  // 4.6 MB (the key material alone) as the whole download.
+  assert.match(sealYours, /about 13 MB the first time/);
+  assert.match(readme, /downloads about 13 MB in total/);
+  assert.match(readme, /4\.6 MB of key material/);
+  assert.doesNotMatch(readme, /downloads 4\.6 MB/);
+});
+
+const home = read('web/src/components/Home.tsx');
+const practice = read('web/src/components/Practice.tsx');
+const run = read('web/src/components/Run.tsx');
+
+test('the first screen states the boundary before anyone starts', () => {
+  assert.match(home, /BNB testnet with test tokens only/);
+  assert.match(home, /not been audited/);
+  assert.match(home, /creating or joining a fund does/); // a wallet
+  assert.match(home, /Member addresses and who handed in an envelope are public/);
+  assert.match(home, /whether someone asked for help/);
+  assert.match(home, /rests on Zama’s\s+key-management network/);
+});
+
+test('practice amounts carry their unit (whole test USDC, as in the contract)', () => {
+  assert.match(readme, /ask for 200 test USDC and get 120 test USDC/);
+  assert.match(practice, /whole test USDC/);
+  assert.match(practice, /You received \$\{yours\} test USDC/);
+  assert.doesNotMatch(practice, /You received \$\{yours\}\./);
+});
+
+test('the demo reveal is labelled as the author’s scripted wallets', () => {
+  assert.match(run, /Who gave and who asked\? \(the author’s scripted wallets, opened for this demo\)/);
+});
+
+const how = read('web/src/components/How.tsx');
+
+test('the How page explains advance(), gas and the fixed membership', () => {
+  assert.match(how, /anyone — member or not — calls/);
+  assert.match(how, /advance\(\)/);
+  assert.match(how, /Whoever sends each/);
+  assert.match(how, /pays its gas; the hat does not reimburse/);
+  // README numbers: 10.8 million gas for round 1 (five members); 24 work-out-and-pay
+  // transactions across the example fund's three rounds, not per round.
+  assert.match(readme, /Round 1 on testnet took 10\.8 million gas for five members/);
+  assert.match(how, /round 1 for five members took 10\.8 million gas/);
+  assert.match(how, /three rounds, working out and paying took 24 transactions in total/);
+  assert.match(how, /3 to 16 members, chosen when it is created/);
+  assert.match(how, /loses their key/);
+  assert.match(how, /asks and payouts are whole test USDC/);
+  assert.match(how, /remainder stays in the hat/);
+});
+
+const sealYoursState = read('web/src/components/SealYours.tsx');
+
+test('changing the envelope after sealing marks the sealed result stale', () => {
+  assert.match(sealYoursState, /sameEnvelope\(mine\.what, envelope\)/);
+  assert.match(sealYoursState, /You changed your envelope above/);
+  assert.match(sealYoursState, /Seal again to try the new one/);
+  // The copy refusal must not reuse a stale envelope, and re-sealing clears its old error.
+  assert.match(sealYoursState, /disabled=\{trial\.running \|\| !mine\?\.sealed \|\| !mine\.other \|\| stale\}/);
+  assert.match(sealYoursState, /trial\.clear\(\)/);
+  assert.match(sealYoursState, /Give \$\{e\.give\} test USDC, ask for \$\{e\.ask\} test USDC/);
+});
+
+test('seal labels keep USDC uppercase mid-sentence', () => {
+  assert.match(sealYoursState, /saysLower/);
+  assert.doesNotMatch(sealYoursState, /toLowerCase\(\)/);
+});

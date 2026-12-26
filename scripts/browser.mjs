@@ -1,12 +1,52 @@
 // A small headless Chrome driver over the DevTools protocol, with a simulated injected (EIP-6963) wallet for checks.
 // The wallet forwards to a local Hardhat node, which holds or impersonates the account: no key is in the page.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const CHROME = process.env.CHROME
-  ?? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
+/** Where to look for Chrome, in order. `CHROME=/path/to/chrome` wins over everything. */
+export function chromeCandidates({ env = process.env, home = homedir(), readdir = readdirSync } = {}) {
+  if (env.CHROME) return [env.CHROME];
+  const candidates = [
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/snap/bin/chromium',
+  ];
+  // Playwright's cache, newest build first: ~/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome
+  const roots = [env.PLAYWRIGHT_BROWSERS_PATH, join(home, '.cache', 'ms-playwright'), join(home, 'Library', 'Caches', 'ms-playwright')].filter(Boolean);
+  for (const root of roots) {
+    let entries = [];
+    try { entries = readdir(root); } catch { continue; }
+    const builds = entries
+      .map((name) => /^chromium(?:_headless_shell)?-(\d+)$/.exec(name))
+      .filter(Boolean)
+      .sort((a, b) => Number(b[1]) - Number(a[1]));
+    for (const [name] of builds) {
+      candidates.push(
+        join(root, name, 'chrome-linux64', 'chrome'),
+        join(root, name, 'chrome-linux', 'chrome'),
+        join(root, name, 'chrome-headless-shell-linux64', 'chrome-headless-shell'),
+        join(root, name, 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'),
+      );
+    }
+  }
+  return candidates;
+}
+
+export function findChrome({ exists = existsSync, ...options } = {}) {
+  return chromeCandidates(options).find(exists);
+}
+
+/** Chrome refuses to run sandboxed as root (containers, CI), so add --no-sandbox there, or on request. */
+export function chromeArgs({ env = process.env, uid = process.getuid?.() } = {}) {
+  const args = ['--headless=new', '--disable-gpu', '--mute-audio', '--no-first-run', '--hide-scrollbars'];
+  if (uid === 0 || env.CHROME_NO_SANDBOX === '1') args.push('--no-sandbox', '--disable-dev-shm-usage');
+  return args;
+}
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function rpc(url, method, params = []) {
@@ -41,17 +81,34 @@ function injectedWallet(url, address) {
 }
 
 export async function open({ app, rpcUrl, address, width = 1280, height = 800 }) {
+  const chromePath = findChrome();
+  if (!chromePath) {
+    throw new Error('No Chrome found. Install Chrome/Chromium, or point CHROME at one: CHROME=/path/to/chrome npm run check:pages');
+  }
   const dir = mkdtempSync(join(tmpdir(), 'passhat-web-'));
-  const chrome = spawn(CHROME, [
-    '--headless=new', '--disable-gpu', '--mute-audio', '--no-first-run', '--hide-scrollbars',
+  const chrome = spawn(chromePath, [
+    ...chromeArgs(),
     '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank',
-  ], { stdio: 'ignore' });
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let stderr = '';
+  chrome.stderr.on('data', (chunk) => { stderr = (stderr + chunk).slice(-8000); });
+  let spawnError;
+  let exitInfo;
+  const exited = new Promise((resolve) => {
+    chrome.once('error', (e) => { spawnError = e; resolve(); });
+    chrome.once('exit', (code, signal) => { exitInfo = { code, signal }; resolve(); });
+  });
   // A time limit ends the script through process.exit(): Chrome must not outlive it.
   const stop = () => chrome.kill();
   process.on('exit', stop);
+  const failed = (what) => new Error(
+    `${what} (${chromePath}${exitInfo ? `, exit ${exitInfo.code ?? exitInfo.signal}` : ''})`
+    + `${spawnError ? `: ${spawnError.message}` : ''}${stderr.trim() ? `\nChrome said:\n${stderr.trim()}` : ''}`,
+  );
   const portFile = join(dir, 'DevToolsActivePort');
   for (let i = 0; !existsSync(portFile); i++) {
-    if (i > 150) throw new Error('Chrome did not start');
+    if (spawnError || exitInfo) { process.off('exit', stop); throw failed('Chrome did not start'); }
+    if (i > 150) { chrome.kill(); process.off('exit', stop); throw failed('Chrome did not start within 30 seconds'); }
     await sleep(200);
   }
   await sleep(500);
@@ -125,9 +182,8 @@ export async function open({ app, rpcUrl, address, width = 1280, height = 800 })
   const shot = async (file) => writeFileSync(file, Buffer.from((await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })).data, 'base64'));
   const close = async () => {
     ws.close();
-    const gone = new Promise((r) => chrome.once('exit', r));
     chrome.kill();
-    await gone;
+    await exited;
     process.off('exit', stop);
     // Chrome's helper processes can still write to the profile for a moment after the main process exits.
     for (let left = 20; ; left--) {
