@@ -4,6 +4,10 @@ export const USDC_DECIMALS = 6;
 
 export const usd = (v: bigint) =>
   Number(formatUnits(v, USDC_DECIMALS)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+/** What a finished unwrap did. The token does not revert when asked for more than the holder has: it moves 0. */
+export const cashedOut = (moved: bigint) => moved === 0n
+  ? 'Nothing was turned into USDC: that request was for more than your confidential balance, so nothing was taken from it.'
+  : `${usd(moved)} ordinary USDC was sent to your wallet.`;
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export function parseUsd(text: string): bigint | undefined {

@@ -114,7 +114,15 @@ try {
   await page.click('Turn into USDC');
   await page.waitFor(`document.querySelectorAll('.task li.done').length >= 2 && ![...document.querySelectorAll('.task li')].some((l) => l.className !== 'done')`, 'cashing out');
   assert.equal(await publicClient.readContract({ address: d.usdc, abi: erc20Abi, functionName: 'balanceOf', args: [me.address] }), 100_000_000n);
+  await page.seen('100.00 ordinary USDC was sent to your wallet');
   console.log('ok  cash out');
+
+  // More than the balance: the token moves 0 without reverting, so the page has to say so.
+  await fill('#cash', '100000');
+  await page.click('Turn into USDC');
+  await page.seen('Nothing was turned into USDC');
+  assert.equal(await publicClient.readContract({ address: d.usdc, abi: erc20Abi, functionName: 'balanceOf', args: [me.address] }), 100_000_000n);
+  console.log('ok  cash out more than held');
 
   await page.click('Vote to close');
   await page.seen('You voted to close');

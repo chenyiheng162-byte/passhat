@@ -58,10 +58,11 @@ export async function requestUnwrap(
   return { id, tx };
 }
 
-export async function finishUnwrap(wallet: Connected, wrapper: Address, holder: Address, id: Hex): Promise<Hex> {
+/** Returns the amount that actually came out, which is 0 if the request was for more than the holder had. */
+export async function finishUnwrap(wallet: Connected, wrapper: Address, holder: Address, id: Hex): Promise<{ tx: Hex; moved: bigint }> {
   const fhe = await fheFor(wallet.client);
   const { values, proof } = await whenReady(() => fhe.decryptPublic([id]));
   const tx = await write(wallet, { address: wrapper, abi: wrapperAbi, functionName: 'finalizeUnwrap', args: [id, values[0]!, proof] });
   storage((s) => s.removeItem(key(wrapper, holder)));
-  return tx;
+  return { tx, moved: values[0]! as bigint };
 }

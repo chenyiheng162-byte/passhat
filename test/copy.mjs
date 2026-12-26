@@ -85,3 +85,9 @@ test('the practice round caps an ask where the live example fund does', () => {
   assert.equal(JSON.stringify(demo).includes(progress.fund), true);
   assert.match(practice, new RegExp(`const MAX_ASK = ${progress.terms.maxAsk};`));
 });
+
+test('a finished unwrap says what came out, and says so when that was nothing', async () => {
+  const { cashedOut } = await import('../web/src/lib/format.ts');
+  assert.match(cashedOut(0n), /^Nothing was turned into USDC/);
+  assert.equal(cashedOut(100_000_000n), '100.00 ordinary USDC was sent to your wallet.');
+});
