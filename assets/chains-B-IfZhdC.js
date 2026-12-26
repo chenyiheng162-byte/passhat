@@ -1,0 +1,1 @@
+export{t as bscTestnet}from"./configs-wBrjrtEK-6UeWubUa.js";
