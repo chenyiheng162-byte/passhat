@@ -4,6 +4,8 @@ import { warmUp } from '../lib/fhe.ts';
 import { ceiling, payouts, wholeAmount } from '../lib/rules.ts';
 
 const MAX = 500;
+/** The most one member can ask for per round in the live example fund, which the sealed dry run is tried on. */
+const MAX_ASK = 300;
 /** The other five, invented for the practice round. */
 const OTHERS = [
   { name: 'Omar', give: 90, ask: 0 },
@@ -23,13 +25,14 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
   const [stage, setStage] = useState<'fill' | 'handed' | 'paid'>('fill');
   const [peek, setPeek] = useState(false);
 
-  const value = wholeAmount(amount, MAX);
+  const max = choice === 'ask' ? MAX_ASK : MAX;
+  const value = wholeAmount(amount, max);
   const you = { name: 'You', give: choice === 'give' ? value : 0, ask: choice === 'ask' ? value : 0 };
   useEffect(() => onChange({ give: you.give, ask: you.ask }), [onChange, you.give, you.ask]);
   const people = [OTHERS[0]!, OTHERS[1]!, you, OTHERS[2]!, OTHERS[3]!, OTHERS[4]!];
   const hat = people.reduce((s, p) => s + p.give, 0);
   const asks = people.map((p) => p.ask);
-  const paid = payouts(asks, hat, MAX);
+  const paid = payouts(asks, hat, MAX_ASK);
   const yours = paid[2]!;
   const short = asks.reduce((a, b) => a + b, 0) > hat;
   const pick = (c: Choice) => { setChoice(c); setAmount(c === 'ask' ? FIRST.ask : 40); setStage('fill'); setPeek(false); };
@@ -52,9 +55,9 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
           </div>
           {choice !== 'empty' && (
             <label htmlFor="practice-amount">
-              {choice === 'ask' ? 'How much do you need? (whole test USDC)' : 'How much do you give? (whole test USDC)'}
+              {choice === 'ask' ? `How much do you need? (whole test USDC, up to ${MAX_ASK})` : 'How much do you give? (whole test USDC)'}
               <input
-                id="practice-amount" type="number" min={0} max={MAX} step={1} value={Number.isNaN(amount) ? '' : amount}
+                id="practice-amount" type="number" min={0} max={max} step={1} value={Number.isNaN(amount) ? '' : amount}
                 onChange={(e) => { setAmount(e.target.valueAsNumber); setStage('fill'); setPeek(false); }}
                 onBlur={() => setAmount(value)}
               />
@@ -102,7 +105,7 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
           {peek && (
             <p className="fine">
               The hat held {hat} test USDC. {short
-                ? `Asks came to ${asks.reduce((a, b) => a + b, 0)} test USDC, so everyone was met up to a ceiling of ${ceiling(asks, hat, MAX)} test USDC.`
+                ? `Asks came to ${asks.reduce((a, b) => a + b, 0)} test USDC, so everyone was met up to a ceiling of ${ceiling(asks, hat, MAX_ASK)} test USDC.`
                 : 'That covered every ask, and the rest waits for next month.'} In a real fund nobody can open this view.
             </p>
           )}

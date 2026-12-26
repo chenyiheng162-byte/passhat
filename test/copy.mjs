@@ -77,3 +77,11 @@ test('seal labels keep USDC uppercase mid-sentence', () => {
   assert.match(sealYoursState, /saysLower/);
   assert.doesNotMatch(sealYoursState, /toLowerCase\(\)/);
 });
+
+test('the practice round caps an ask where the live example fund does', () => {
+  // The sealed dry run is tried on the example fund, which silently cuts a larger ask to its maxAsk.
+  const demo = JSON.parse(read('web/src/deployments.json'));
+  const progress = JSON.parse(read('docs/evidence/progress-97.json'));
+  assert.equal(JSON.stringify(demo).includes(progress.fund), true);
+  assert.match(practice, new RegExp(`const MAX_ASK = ${progress.terms.maxAsk};`));
+});
