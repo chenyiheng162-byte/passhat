@@ -59,6 +59,9 @@ test('the How page explains advance(), gas and the fixed membership', () => {
   assert.match(how, /loses their key/);
   assert.match(how, /asks and payouts are whole test USDC/);
   assert.match(how, /remainder stays in the hat/);
+  // Closing shares are split in base units (FHE.div(_hat, members)), so they need not be whole.
+  assert.match(how, /a share can have a fraction/);
+  assert.doesNotMatch(how, /dust below one test USDC/);
 });
 
 const sealYoursState = read('web/src/components/SealYours.tsx');
