@@ -94,3 +94,11 @@ test('a finished unwrap says what came out, and says so when that was nothing', 
   assert.match(cashedOut(0n), /^Nothing was turned into USDC/);
   assert.equal(cashedOut(100_000_000n), '100.00 ordinary USDC was sent to your wallet.');
 });
+
+test('a decimal comma is refused, never read as a ten times larger amount', async () => {
+  const { parseUsd } = await import('../web/src/lib/format.ts');
+  for (const bad of ['1,5', '10,50', '1,00', '1 5', '12,3456', '1,000 000', '1.0000001', '.5', '']) assert.equal(parseUsd(bad), undefined, bad);
+  for (const [text, units] of [['0', 0n], [' 5 ', 5_000_000n], ['1,000', 1_000_000_000n], ['1 000.5', 1_000_500_000n], ['1,234,567.25', 1_234_567_250_000n], ['1000', 1_000_000_000n]]) {
+    assert.equal(parseUsd(text), units, text);
+  }
+});
