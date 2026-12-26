@@ -6,6 +6,7 @@ import { addressUrl, deployment, publicClient } from '../lib/chain.ts';
 import { fheFor } from '../lib/fhe.ts';
 import { duration, parseUsd, short, usd } from '../lib/format.ts';
 import { loadFund, loadMine, NotAFund, type Fund } from '../lib/fund.ts';
+import { canReturn } from '../lib/phase.ts';
 import { whenReady, write } from '../lib/tx.ts';
 import { finishUnwrap, requestUnwrap } from '../lib/unwrap.ts';
 import type { Connected } from '../lib/wallet.ts';
@@ -77,7 +78,7 @@ function Round({ fund, refresh, wallet, connect }: Inner) {
   const last = fund.envelopes.filter((e) => e.round === fund.round - 1);
   const enough = current.length >= fund.terms.quorum;
   const over = now >= fund.closesAt;
-  const stale = over && !enough && now >= fund.closesAt + 7 * 86_400;
+  const stale = canReturn(fund.phase, current.length, fund.terms.quorum, fund.closesAt, now);
   const busy = fund.phase !== 'Open' && fund.phase !== 'Closed';
   const ready = busy || (fund.phase === 'Open' && over && enough);
 
@@ -174,7 +175,7 @@ function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
             <label htmlFor="give">Give<input id="give" inputMode="decimal" autoComplete="off" value={give} onChange={(e) => setGive(e.target.value)} /></label>
             <label htmlFor="ask">Ask for<input id="ask" inputMode="numeric" autoComplete="off" value={ask} onChange={(e) => setAsk(e.target.value)} /></label>
           </div>
-          <p className="fine">{problem || 'Nobody can see either number, or tell which one you filled in. Two zeros are fine and help hide the others.'}</p>
+          <p className="fine">{problem || 'Nobody can see either number, or tell which one you filled in. Two zeros are fine and help hide the others. If you give more than you hold, nothing is taken.'}</p>
           <button disabled={running || !!problem}>Seal and hand in</button>
         </form>
       )}

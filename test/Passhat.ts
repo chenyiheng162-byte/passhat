@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { toFunctionSelector, type Hex } from 'viem';
 
 import { factoryAbi, fundAbi, wrapperAbi } from '../web/src/lib/abi.ts';
+import { canReturn, GRACE } from '../web/src/lib/phase.ts';
 import { payouts } from '../web/src/lib/rules.ts';
 import { setup, TERMS, USDC } from './helpers.ts';
 
@@ -289,5 +290,16 @@ describe('Passhat', () => {
     await fails(make([a, b, c], { seasonCap: 499 }), 'BadTerms');
     await fails(make([a, b, c], { roundLength: 59 }), 'BadTerms');
     assert.equal(await f.factory.read.isFund([f.fund.address]), true);
+  });
+});
+
+describe('the send-back button', () => {
+  it('is offered only while the round is open, short of its quorum and a week late', () => {
+    const late = 1000 + GRACE;
+    assert.equal(canReturn('Open', 2, 3, 1000, late), true);
+    assert.equal(canReturn('Open', 2, 3, 1000, late - 1), false);
+    assert.equal(canReturn('Open', 3, 3, 1000, late), false);
+    // a fund that closed after a returned round still shows that round, late and short of envelopes
+    for (const phase of ['Leveling', 'Paying', 'Sharing', 'Closed']) assert.equal(canReturn(phase, 0, 3, 1000, late), false, phase);
   });
 });
