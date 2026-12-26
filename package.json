@@ -10,7 +10,7 @@
     "chain": "hardhat node --network hardhatMainnet --port 8546",
     "compile": "hardhat build",
     "abi": "node scripts/export-abi.mjs",
-    "test": "hardhat test test/Passhat.ts test/rules.ts",
+    "test": "hardhat test test/Passhat.ts test/rules.ts && node --test test/copy.mjs test/browser.mjs test/links.mjs",
     "typecheck": "tsc --noEmit && npm --prefix web exec tsc -- --noEmit -p web",
     "deploy:local": "CHAIN=local node scripts/deploy.mjs",
     "demo:local": "CHAIN=local node scripts/scenario.mjs",

@@ -5,6 +5,7 @@ import { fundAbi } from '../lib/abi.ts';
 import { addressUrl, deployment, isLocal, publicClient } from '../lib/chain.ts';
 import { fheFor, forgetPublic, warmUp, warmUpPercent } from '../lib/fhe.ts';
 import { short } from '../lib/format.ts';
+import { sameEnvelope } from '../lib/rules.ts';
 import type { Envelope } from './Practice.tsx';
 import { TaskView } from './TaskView.tsx';
 import { useTask } from './useTask.ts';
@@ -15,7 +16,9 @@ const abi = [...fundAbi, ...parseAbi(['error InvalidSigner(address signer)'])] a
 type Sealed = { give: Hex; ask: Hex; proof: Hex };
 type Refusal = { text: string; by: string };
 
-const says = (e: Envelope) => (e.give ? `Give ${e.give}, ask for 0` : e.ask ? `Give 0, ask for ${e.ask}` : 'Give 0, ask for 0');
+const says = (e: Envelope) => `Give ${e.give} test USDC, ask for ${e.ask} test USDC`;
+/** Mid-sentence form: only the first letter drops, so USDC stays USDC. */
+const saysLower = (e: Envelope) => says(e).replace(/^G/, 'g');
 const opposite = (e: Envelope): Envelope => (e.give ? { give: 0, ask: e.give } : e.ask ? { give: e.ask, ask: 0 } : { give: 0, ask: 200 });
 
 /** The name of the custom error a dry run ended with, if it was the contract that refused. */
@@ -81,6 +84,7 @@ export function SealYours({ envelope }: { envelope: Envelope }) {
     setMine(undefined);
     setTwin(undefined);
     setRefusals((r) => ({ open: r.open }));
+    trial.clear();
     void seal.run('seal', [
       ['Load the encryption library and Zama’s public key (about 13 MB the first time)', async () => {
         if (fund) {
@@ -101,7 +105,7 @@ export function SealYours({ envelope }: { envelope: Envelope }) {
         await dryRun(as, sealed);
         setMine({ what, as, other, sealed, accepted: true });
       }] as [string, () => Promise<void>]] : []),
-      [`Seal the opposite, “${says(opposite(what)).toLowerCase()}”, to compare`, async () => setTwin(await encrypt(as, opposite(what)))],
+      [`Seal the opposite, “${saysLower(opposite(what))}”, to compare`, async () => setTwin(await encrypt(as, opposite(what)))],
     ]);
   };
 
@@ -145,6 +149,9 @@ export function SealYours({ envelope }: { envelope: Envelope }) {
     </dl>
   );
   const shown = mine?.what ?? envelope;
+  // The visitor changed the practice envelope after sealing: the cards, the acceptance and the
+  // copy refusal below are about the old numbers, and must not pass for the new ones.
+  const stale = mine !== undefined && !sameEnvelope(mine.what, envelope);
   return (
     <section className="split" aria-labelledby="seal-title">
       <div>
@@ -155,10 +162,16 @@ export function SealYours({ envelope }: { envelope: Envelope }) {
               BNB testnet gets it as a dry run: the live contract checks it like any other, but nothing is signed, sent or stored. No wallet needed.</>
             : 'Your browser encrypts the envelope you filled in above. Nothing goes to the chain.'}
         </p>
-        <button disabled={seal.running} onClick={go}>{seal.running ? seal.task?.steps[0]?.state === 'doing' && loaded < 100 ? `Loading, ${loaded}%` : `Sealing, ${seconds}s` : `Seal “${says(envelope).toLowerCase()}”`}</button>
+        <button disabled={seal.running} onClick={go}>{seal.running ? seal.task?.steps[0]?.state === 'doing' && loaded < 100 ? `Loading, ${loaded}%` : `Sealing, ${seconds}s` : `Seal “${saysLower(envelope)}”`}</button>
         <TaskView task={seal.task} wallet={false} />
         {fund && seal.task?.error && (
           <p className="fine">Meanwhile, <a href="#/run">three rounds recorded on BNB testnet</a> show the whole path, with a link to every transaction.</p>
+        )}
+        {stale && (
+          <p className="notice" role="status">
+            You changed your envelope above. The sealed copy {mine?.accepted ? 'and its acceptance are' : 'is'} for
+            “{saysLower(mine!.what)}”, not for “{saysLower(envelope)}”. Seal again to try the new one.
+          </p>
         )}
         {mine?.accepted && (
           <p className="answer" role="status">
@@ -184,9 +197,10 @@ export function SealYours({ envelope }: { envelope: Envelope }) {
             <h3>Two things that should fail</h3>
             <div className="buttons">
               <button className="secondary" disabled={trial.running} onClick={openAsk}>Open another member’s ask</button>
-              <button className="secondary" disabled={trial.running || !mine?.sealed || !mine.other} onClick={copyIt}>Reuse your envelope as someone else</button>
+              <button className="secondary" disabled={trial.running || !mine?.sealed || !mine.other || stale} onClick={copyIt}>Reuse your envelope as someone else</button>
             </div>
             {!mine?.sealed && <p className="fine">The first works right away. The second needs your sealed envelope.</p>}
+            {stale && mine?.sealed && <p className="fine">Seal the changed envelope first, then the second can reuse it.</p>}
             {(trial.running || trial.task?.error) && <TaskView task={trial.task} wallet={false} />}
             {[refusals.open, refusals.copy].map((r) => r && <p key={r.by} className="refused" role="status"><b>{r.text}</b> <span className="fine">{r.by}</span></p>)}
           </div>

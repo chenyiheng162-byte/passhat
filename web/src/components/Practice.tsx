@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { warmUp } from '../lib/fhe.ts';
-import { ceiling, payouts } from '../lib/rules.ts';
+import { ceiling, payouts, wholeAmount } from '../lib/rules.ts';
 
 const MAX = 500;
 /** The other five, invented for the practice round. */
@@ -23,7 +23,7 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
   const [stage, setStage] = useState<'fill' | 'handed' | 'paid'>('fill');
   const [peek, setPeek] = useState(false);
 
-  const value = Math.min(MAX, Math.max(0, Math.floor(amount) || 0));
+  const value = wholeAmount(amount, MAX);
   const you = { name: 'You', give: choice === 'give' ? value : 0, ask: choice === 'ask' ? value : 0 };
   useEffect(() => onChange({ give: you.give, ask: you.ask }), [onChange, you.give, you.ask]);
   const people = [OTHERS[0]!, OTHERS[1]!, you, OTHERS[2]!, OTHERS[3]!, OTHERS[4]!];
@@ -52,10 +52,11 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
           </div>
           {choice !== 'empty' && (
             <label htmlFor="practice-amount">
-              {choice === 'ask' ? 'How much do you need?' : 'How much do you give?'}
+              {choice === 'ask' ? 'How much do you need? (whole test USDC)' : 'How much do you give? (whole test USDC)'}
               <input
                 id="practice-amount" type="number" min={0} max={MAX} step={1} value={Number.isNaN(amount) ? '' : amount}
                 onChange={(e) => { setAmount(e.target.valueAsNumber); setStage('fill'); setPeek(false); }}
+                onBlur={() => setAmount(value)}
               />
             </label>
           )}
@@ -63,12 +64,12 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
           {stage === 'handed' && <button>Pass the hat</button>}
           {stage === 'paid' && (
             <div className="answer" role="status">
-              <b>{yours > 0 ? `You received ${yours}.` : 'You received a sealed 0.'}</b>{' '}
-              {choice === 'ask' && yours < value && `The hat held ${hat}, less than everyone asked for. Smaller asks are met first.`}
+              <b>{yours > 0 ? `You received ${yours} test USDC.` : 'You received a sealed 0 test USDC.'}</b>{' '}
+              {choice === 'ask' && yours < value && `The hat held ${hat} test USDC, less than everyone asked for. Smaller asks are met first.`}
               {choice === 'ask' && yours === value && yours > 0 && 'That is all you asked for, and nobody knows you asked.'}
               {choice === 'give' && 'Everyone gets a transfer, so yours looks like everyone else’s.'}
               {choice === 'empty' && 'Your empty envelope helped too: it hides the people who asked.'}
-              {choice === 'ask' && value === FIRST.ask && <> <a href="#/run">Round 1 on BNB testnet</a> had the same gifts and asks, and paid {yours} too.</>}
+              {choice === 'ask' && value === FIRST.ask && <> <a href="#/run">Round 1 on BNB testnet</a> had the same gifts and asks, and paid {yours} test USDC too.</>}
             </div>
           )}
           {stage === 'paid' && (
@@ -86,7 +87,7 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
                   <EnvelopeIcon open={peek} />
                   <b>{p.name}</b>
                   {!peek && <span>{!inHand ? 'not yet' : stage === 'paid' ? 'handed in, got a transfer' : 'handed in'}</span>}
-                  {peek && <span>{p.give ? `gave ${p.give}` : p.ask ? `asked ${p.ask}, got ${paid[i]}` : 'empty'}</span>}
+                  {peek && <span>{p.give ? `gave ${p.give} test USDC` : p.ask ? `asked ${p.ask} test USDC, got ${paid[i]} test USDC` : 'empty'}</span>}
                 </li>
               );
             })}
@@ -100,8 +101,8 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
           )}
           {peek && (
             <p className="fine">
-              The hat held {hat}. {short
-                ? `Asks came to ${asks.reduce((a, b) => a + b, 0)}, so everyone was met up to a ceiling of ${ceiling(asks, hat, MAX)}.`
+              The hat held {hat} test USDC. {short
+                ? `Asks came to ${asks.reduce((a, b) => a + b, 0)} test USDC, so everyone was met up to a ceiling of ${ceiling(asks, hat, MAX)} test USDC.`
                 : 'That covered every ask, and the rest waits for next month.'} In a real fund nobody can open this view.
             </p>
           )}

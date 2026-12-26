@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ceiling, payouts } from '../web/src/lib/rules.ts';
+import { ceiling, payouts, sameEnvelope, wholeAmount } from '../web/src/lib/rules.ts';
 
 /** Slow and obvious: hand out one token at a time to whoever has the least and still wants more. */
 function oneByOne(asks: number[], hat: number): number[] {
@@ -49,5 +49,21 @@ describe('payout rule', () => {
     assert.equal(ceiling([0, 0, 0], 0, 500), 511);
     assert.deepEqual(payouts([120, 0, 45], 165, 500), [120, 0, 45]);
     assert.deepEqual(payouts([120, 0, 45], 0, 500), [0, 0, 0]);
+  });
+});
+
+describe('practice envelope state', () => {
+  it('clamps the amount box to whole tokens the seal button can promise', () => {
+    assert.equal(wholeAmount(200, 500), 200);
+    assert.equal(wholeAmount(9999, 500), 500);
+    assert.equal(wholeAmount(-5, 500), 0);
+    assert.equal(wholeAmount(200.9, 500), 200);
+    assert.equal(wholeAmount(Number.NaN, 500), 0);
+  });
+
+  it('knows when a sealed envelope no longer matches the filled-in one', () => {
+    assert.ok(sameEnvelope({ give: 0, ask: 200 }, { give: 0, ask: 200 }));
+    assert.ok(!sameEnvelope({ give: 0, ask: 200 }, { give: 0, ask: 55 }));
+    assert.ok(!sameEnvelope({ give: 0, ask: 200 }, { give: 40, ask: 0 }));
   });
 });
