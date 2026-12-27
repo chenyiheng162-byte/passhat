@@ -76,7 +76,11 @@ export function Practice({ onChange }: { onChange: (envelope: Envelope) => void 
             </div>
           )}
           {stage === 'paid' && (
-            <button type="button" onClick={() => document.getElementById('seal-title')?.scrollIntoView({ behavior: 'smooth' })}>Next: seal it for real</button>
+            <button type="button" onClick={() => {
+              const title = document.getElementById('seal-title');
+              title?.focus({ preventScroll: true });
+              title?.scrollIntoView({ behavior: 'smooth' });
+            }}>Next: seal it for real</button>
           )}
         </form>
 

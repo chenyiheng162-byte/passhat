@@ -155,7 +155,7 @@ export function SealYours({ envelope }: { envelope: Envelope }) {
   return (
     <section className="split" aria-labelledby="seal-title">
       <div>
-        <h2 id="seal-title">Now seal yours for real</h2>
+        <h2 id="seal-title" tabIndex={-1}>Now seal yours for real</h2>
         <p>
           {fund
             ? <>Your browser encrypts the envelope you filled in above with the Zama Protocol. Then our <a href={addressUrl(fund)} target="_blank" rel="noreferrer">example fund</a> on
