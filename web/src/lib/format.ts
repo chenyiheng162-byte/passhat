@@ -10,10 +10,10 @@ export const cashedOut = (moved: bigint) => moved === 0n
   : `${usd(moved)} ordinary USDC was sent to your wallet.`;
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
-/** A comma or space counts only as a thousands separator: "1,5" must be refused, not read as 15. */
+/** A comma or space counts only as a thousands separator: "1,5" must be refused, not read as 15, and "0,500" not as 500. */
 export function parseUsd(text: string): bigint | undefined {
   const typed = text.trim();
-  if (!/^(\d+|\d{1,3}(,\d{3})+|\d{1,3}( \d{3})+)(\.\d{1,6})?$/.test(typed)) return undefined;
+  if (!/^(\d+|[1-9]\d{0,2}(,\d{3})+|[1-9]\d{0,2}( \d{3})+)(\.\d{1,6})?$/.test(typed)) return undefined;
   return parseUnits(typed.replace(/[, ]/g, ''), USDC_DECIMALS);
 }
 
