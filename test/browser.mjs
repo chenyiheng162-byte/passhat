@@ -65,3 +65,20 @@ test('copying the address reports missing, blocked and working clipboards', asyn
   assert.equal(await copyAddress('address', { clipboard: { writeText: async (s) => copied.push(s) } }), 'Address copied');
   assert.deepEqual(copied, ['address']);
 });
+
+test('switching or removing the account in the wallet is noticed, and the listener is removed', async () => {
+  const { followAccount } = await import('../web/src/lib/wallet-browser.ts');
+  const listeners = new Set();
+  const provider = { on: (_, f) => listeners.add(f), removeListener: (_, f) => listeners.delete(f) };
+  const emit = (accounts) => listeners.forEach((f) => f(accounts));
+  let gone = 0;
+  const stop = followAccount(provider, '0xAbC', () => gone++);
+  emit(['0xabc']); // same account, other capitals
+  assert.equal(gone, 0);
+  emit(['0xdef']);
+  emit([]);
+  assert.equal(gone, 2);
+  stop();
+  assert.equal(listeners.size, 0);
+  followAccount(undefined, '0xabc', () => gone++)(); // the test wallet has no provider
+});

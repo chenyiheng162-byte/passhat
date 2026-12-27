@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { errorText, short } from '../lib/format.ts';
-import { copyAddress, testWalletState } from '../lib/wallet-browser.ts';
+import { copyAddress, followAccount, testWalletState } from '../lib/wallet-browser.ts';
 import {
   connectInjected, connectTestWallet, discoverWallets, type Connected, type Found,
 } from '../lib/wallet.ts';
@@ -23,6 +23,11 @@ export function WalletButton({ wallet, open, setOpen, onChange }: Props) {
   useEffect(
     () => discoverWallets((w) => setFound((all) => (all.some((x) => x.id === w.id) ? all : [...all, w]))),
     [],
+  );
+  // Switching or removing the account in the wallet disconnects, so the page never shows the old one.
+  useEffect(
+    () => wallet && followAccount(wallet.provider, wallet.address, () => onChange(undefined)),
+    [wallet, onChange],
   );
   useEffect(() => {
     if (open) dialog.current?.showModal();
