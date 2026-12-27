@@ -104,7 +104,7 @@ try {
   await page.click('Ask for a report');
   await page.seen('waiting for Zama’s network');
   await page.click('Check and publish');
-  await page.seen('members gave 90.00 and 86.00 was paid out');
+  await page.seen('finished rounds, 90.00 was given and 86.00 was paid out');
   console.log('ok  publish a report');
 
   await page.click('Show my balance');

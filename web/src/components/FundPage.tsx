@@ -303,9 +303,9 @@ function Report({ fund, refresh, wallet, connect }: Inner) {
     <section className="card">
       <h2>Is the fund working?</h2>
       {fund.reportedAt > 0
-        ? <p>Over the first {fund.reportedAt} rounds, members gave <b>{usd(fund.reportedGiven)}</b> and <b>{usd(fund.reportedPaid)}</b> was paid out.</p>
+        ? <p>Over the first {fund.reportedAt} finished rounds, <b>{usd(fund.reportedGiven)}</b> was given and <b>{usd(fund.reportedPaid)}</b> was paid out.</p>
         : <p>After three finished rounds, anyone can publish two totals: given and paid out. Finished so far: {fund.settledRounds}.</p>}
-      {pending && <p className="notice">The totals up to round {fund.reportAskedAt} are waiting for Zama’s network to decrypt them. That usually takes seconds, but its testnet can fall behind for a long time. You can leave and come back.</p>}
+      {pending && <p className="notice">The totals for the first {fund.reportAskedAt} finished rounds are waiting for Zama’s network to decrypt them. That usually takes seconds, but its testnet can fall behind for a long time. You can leave and come back.</p>}
       {!wallet && (pending || fund.settledRounds >= next) && <button className="secondary" onClick={connect}>Connect any wallet to publish</button>}
       {wallet && pending && <button className="secondary" disabled={running} onClick={publish}>Check and publish</button>}
       {wallet && fund.settledRounds >= next && <button className="secondary" disabled={running} onClick={ask}>Ask for a report</button>}
