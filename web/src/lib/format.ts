@@ -2,8 +2,12 @@ import { formatUnits, parseUnits } from 'viem';
 
 export const USDC_DECIMALS = 6;
 
-export const usd = (v: bigint) =>
-  Number(formatUnits(v, USDC_DECIMALS)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+export function usd(v: bigint): string {
+  // Group the whole part as text. A floating-point conversion can lose millionths.
+  const [whole, fraction = ''] = formatUnits(v, USDC_DECIMALS).split('.');
+  return `${whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${fraction.padEnd(2, '0')}`;
+}
+
 /** What a finished unwrap did. The token does not revert when asked for more than the holder has: it moves 0. */
 export const cashedOut = (moved: bigint) => moved === 0n
   ? 'Nothing was turned into USDC: that request was for more than your confidential balance, so nothing was taken from it.'
