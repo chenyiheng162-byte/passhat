@@ -59,6 +59,9 @@ test('the How page explains advance(), gas and the fixed membership', () => {
   assert.match(how, /loses their key/);
   assert.match(how, /asks and payouts are whole test USDC/);
   assert.match(how, /remainder stays in the hat/);
+  // Closing shares are split in base units (FHE.div(_hat, members)), so they need not be whole.
+  assert.match(how, /a share can have a fraction/);
+  assert.doesNotMatch(how, /dust below one test USDC/);
 });
 
 const sealYoursState = read('web/src/components/SealYours.tsx');
@@ -84,4 +87,18 @@ test('the practice round caps an ask where the live example fund does', () => {
   const progress = JSON.parse(read('docs/evidence/progress-97.json'));
   assert.equal(JSON.stringify(demo).includes(progress.fund), true);
   assert.match(practice, new RegExp(`const MAX_ASK = ${progress.terms.maxAsk};`));
+});
+
+test('a finished unwrap says what came out, and says so when that was nothing', async () => {
+  const { cashedOut } = await import('../web/src/lib/format.ts');
+  assert.match(cashedOut(0n), /^Nothing was turned into USDC/);
+  assert.equal(cashedOut(100_000_000n), '100.00 ordinary USDC was sent to your wallet.');
+});
+
+test('a decimal comma is refused, never read as a ten times larger amount', async () => {
+  const { parseUsd } = await import('../web/src/lib/format.ts');
+  for (const bad of ['1,5', '10,50', '1,00', '1 5', '12,3456', '1,000 000', '1.0000001', '.5', '', '0,500', '0 500', '00,001']) assert.equal(parseUsd(bad), undefined, bad);
+  for (const [text, units] of [['0', 0n], [' 5 ', 5_000_000n], ['1,000', 1_000_000_000n], ['1 000.5', 1_000_500_000n], ['1,234,567.25', 1_234_567_250_000n], ['1000', 1_000_000_000n]]) {
+    assert.equal(parseUsd(text), units, text);
+  }
 });

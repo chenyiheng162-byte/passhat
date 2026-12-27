@@ -4,12 +4,17 @@ export const USDC_DECIMALS = 6;
 
 export const usd = (v: bigint) =>
   Number(formatUnits(v, USDC_DECIMALS)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+/** What a finished unwrap did. The token does not revert when asked for more than the holder has: it moves 0. */
+export const cashedOut = (moved: bigint) => moved === 0n
+  ? 'Nothing was turned into USDC: that request was for more than your confidential balance, so nothing was taken from it.'
+  : `${usd(moved)} ordinary USDC was sent to your wallet.`;
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
+/** A comma or space counts only as a thousands separator: "1,5" must be refused, not read as 15, and "0,500" not as 500. */
 export function parseUsd(text: string): bigint | undefined {
-  const clean = text.replace(/[, ]/g, '');
-  if (!/^\d+(\.\d{1,6})?$/.test(clean)) return undefined;
-  return parseUnits(clean, USDC_DECIMALS);
+  const typed = text.trim();
+  if (!/^(\d+|[1-9]\d{0,2}(,\d{3})+|[1-9]\d{0,2}( \d{3})+)(\.\d{1,6})?$/.test(typed)) return undefined;
+  return parseUnits(typed.replace(/[, ]/g, ''), USDC_DECIMALS);
 }
 
 export function duration(seconds: number): string {

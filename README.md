@@ -136,7 +136,7 @@ Zama's Protocol is open to developers on BNB testnet, with BNB mainnet announced
 - If the token blocks the fund's own address, the hat is stuck. A blocked member's share of a closing fund stays behind too.
 - If all other members share their numbers, a report shows them what the last one put in and took out over those rounds.
 - Nobody checks whether a need is real. Limits per round and season cap the damage.
-- Asks and payouts are whole tokens. The remainder stays in the hat. After closing, dust below one unit per member stays.
+- Asks and payouts are whole tokens. The remainder stays in the hat. After closing, the hat is split in base units (millionths of a token), so less than one base unit per member stays.
 - 3 to 16 members. A member who loses their key cannot be replaced; the group would close the fund and start another.
 - Privacy depends on Zama's key management network and coprocessors. When its testnet is behind, the app says it is
   waiting and lets you come back; it never shows a guessed value.

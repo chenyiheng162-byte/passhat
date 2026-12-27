@@ -4,7 +4,7 @@ import { parseAbi, type Address, type Hex } from 'viem';
 import { fundAbi, wrapperAbi } from '../lib/abi.ts';
 import { addressUrl, deployment, publicClient } from '../lib/chain.ts';
 import { fheFor } from '../lib/fhe.ts';
-import { duration, parseUsd, short, usd } from '../lib/format.ts';
+import { duration, parseUsd, cashedOut, short, usd } from '../lib/format.ts';
 import { loadFund, loadMine, NotAFund, type Fund } from '../lib/fund.ts';
 import { canReturn } from '../lib/phase.ts';
 import { whenReady, write } from '../lib/tx.ts';
@@ -138,7 +138,7 @@ function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
   const all = fund.envelopes.filter((e) => same(e.member, wallet.address));
   const g = parseUsd(give);
   const a = /^\d+$/.test(ask.trim()) ? Number(ask) : undefined;
-  const problem = g === undefined ? 'Give an amount in USDC, or 0.' : a === undefined ? 'Ask for a whole number, or 0.'
+  const problem = g === undefined ? 'Give an amount in USDC, or 0. Use a dot for decimals.' : a === undefined ? 'Ask for a whole number, or 0.'
     : a > fund.terms.maxAsk ? `The most anyone can ask for is ${fund.terms.maxAsk}.` : '';
 
   const submit = (e: FormEvent) => {
@@ -223,6 +223,7 @@ function GetTokens({ wallet, refresh }: { wallet: Connected; refresh: () => Prom
 function MyMoney({ wallet, mine, refresh }: Member) {
   const [seen, setSeen] = useState<{ handle: Hex; value: bigint }>();
   const [amount, setAmount] = useState('');
+  const [moved, setMoved] = useState<bigint>();
   const { task, run, running } = useTask();
   if (!mine.held) return null;
   const cusdc = deployment!.cusdc;
@@ -234,6 +235,7 @@ function MyMoney({ wallet, mine, refresh }: Member) {
   }]]);
   const cashOut = () => {
     let pending: Hex | undefined;
+    setMoved(undefined);
     void run('cash', [
     ['Ask the wrapper to turn it back into ordinary USDC, or pick up an earlier request', async () => {
       const { timestamp } = await publicClient.getBlock();
@@ -245,7 +247,8 @@ function MyMoney({ wallet, mine, refresh }: Member) {
       return tx;
     }],
     ['Wait for Zama to decrypt the amount, then collect', async () => {
-      const tx = await finishUnwrap(wallet, cusdc, wallet.address, pending!);
+      const { tx, moved } = await finishUnwrap(wallet, cusdc, wallet.address, pending!);
+      setMoved(moved);
       await refresh();
       return tx;
     }],
@@ -260,9 +263,11 @@ function MyMoney({ wallet, mine, refresh }: Member) {
         <summary>Turn it into ordinary USDC</summary>
         <p className="fine">This shows the amount and your address to everyone. Doing it right after a round for the exact amount you got would give you away.</p>
         <label htmlFor="cash">Amount<input id="cash" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        {amount.trim() !== '' && value === undefined && <p className="fine">Type an amount like 12.50, with a dot for decimals.</p>}
         <button className="secondary" disabled={running || !value} onClick={cashOut}>Turn into USDC</button>
       </details>
       <TaskView task={task} />
+      {moved !== undefined && <p className={moved === 0n ? 'notice' : 'fine'} role="status">{cashedOut(moved)}</p>}
     </section>
   );
 }
