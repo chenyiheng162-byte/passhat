@@ -85,6 +85,17 @@ try {
       await fits(hash);
       await shot(hash.slice(2));
     }
+    // A browser that blocks storage can still show the practice round and connect an injected wallet.
+    await page.go('#/');
+    await page.seen('Try a round');
+    await page.js(`Object.defineProperty(window, 'localStorage', { get() { throw new Error('Blocked'); } }); true`);
+    await page.click('Connect wallet');
+    await page.seen('Site storage is unavailable');
+    await page.click('Simulated wallet');
+    await page.waitFor(`!!document.querySelector('.wallet button[title]')`, 'the wallet');
+    await page.js(`Object.defineProperty(navigator, 'clipboard', { value: undefined }); document.querySelector('.wallet button[title]').click()`);
+    await page.seen('Could not copy');
+    await fits('wallet');
     assert.deepEqual(page.errors, []);
     await page.close();
     page = undefined;

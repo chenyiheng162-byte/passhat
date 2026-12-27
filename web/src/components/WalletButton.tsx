@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { errorText, short } from '../lib/format.ts';
+import { copyAddress, testWalletState } from '../lib/wallet-browser.ts';
 import {
-  connectInjected, connectTestWallet, discoverWallets, hasTestWallet, type Connected, type Found,
+  connectInjected, connectTestWallet, discoverWallets, type Connected, type Found,
 } from '../lib/wallet.ts';
 
 type Props = {
@@ -17,6 +18,7 @@ export function WalletButton({ wallet, open, setOpen, onChange }: Props) {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  const testWallet = open ? testWalletState() : undefined;
 
   useEffect(
     () => discoverWallets((w) => setFound((all) => (all.some((x) => x.id === w.id) ? all : [...all, w]))),
@@ -45,10 +47,7 @@ export function WalletButton({ wallet, open, setOpen, onChange }: Props) {
             className="quiet mono"
             title={wallet.address}
             onClick={async () => {
-              // Some in-app browsers and permission settings refuse the clipboard.
-              const said = await navigator.clipboard.writeText(wallet.address)
-                .then(() => 'Address copied', () => 'Could not copy');
-              setCopied(said);
+              setCopied(await copyAddress(wallet.address));
               setTimeout(() => setCopied(''), 1500);
             }}
           >
@@ -68,12 +67,16 @@ export function WalletButton({ wallet, open, setOpen, onChange }: Props) {
               <span><b>{w.name}</b><small>Browser wallet</small></span>
             </button>
           ))}
-          <button className="choice" onClick={() => connect(connectTestWallet)}>
-            <span>
-              <b>{hasTestWallet() ? 'Use your test wallet' : 'Create a test wallet'}</b>
-              <small>A key kept in this browser. For test tokens only.</small>
-            </span>
-          </button>
+          {testWallet === 'blocked' ? (
+            <p className="notice">Site storage is unavailable. Enable it to use a test wallet, or connect a browser wallet.</p>
+          ) : (
+            <button className="choice" onClick={() => connect(connectTestWallet)}>
+              <span>
+                <b>{testWallet === 'saved' ? 'Use your test wallet' : 'Create a test wallet'}</b>
+                <small>A key kept in this browser. For test tokens only.</small>
+              </span>
+            </button>
+          )}
         </div>
         {error && <p className="error">{error}</p>}
         <button className="quiet" onClick={() => setOpen(false)}>Cancel</button>
