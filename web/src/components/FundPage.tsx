@@ -129,6 +129,8 @@ function Round({ fund, refresh, wallet, connect }: Inner) {
   );
 }
 
+const amountHint = 'Enter 0 to 18,446,744,073,709.551615 USDC. Use a dot for decimals and at most six decimal places.';
+
 function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
   const [give, setGive] = useState('0');
   const [ask, setAsk] = useState('0');
@@ -138,7 +140,7 @@ function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
   const all = fund.envelopes.filter((e) => same(e.member, wallet.address));
   const g = parseUsd(give);
   const a = /^\d+$/.test(ask.trim()) ? Number(ask) : undefined;
-  const problem = g === undefined ? 'Give an amount in USDC, or 0. Use a dot for decimals.' : a === undefined ? 'Ask for a whole number, or 0.'
+  const problem = g === undefined ? amountHint : a === undefined ? 'Ask for a whole number, or 0.'
     : a > fund.terms.maxAsk ? `The most anyone can ask for is ${fund.terms.maxAsk}.` : '';
 
   const submit = (e: FormEvent) => {
@@ -224,7 +226,7 @@ function MyMoney({ wallet, mine, refresh }: Member) {
   const [seen, setSeen] = useState<{ handle: Hex; value: bigint }>();
   const [amount, setAmount] = useState('');
   const [moved, setMoved] = useState<bigint>();
-  const { task, run, running } = useTask();
+  const { task, run, running, clear } = useTask();
   if (!mine.held) return null;
   const cusdc = deployment!.cusdc;
   const value = parseUsd(amount);
@@ -262,8 +264,16 @@ function MyMoney({ wallet, mine, refresh }: Member) {
       <details>
         <summary>Turn it into ordinary USDC</summary>
         <p className="fine">This shows the amount and your address to everyone. Doing it right after a round for the exact amount you got would give you away.</p>
-        <label htmlFor="cash">Amount<input id="cash" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
-        {amount.trim() !== '' && value === undefined && <p className="fine">Type an amount like 12.50, with a dot for decimals.</p>}
+        <label htmlFor="cash">Amount
+          <input id="cash" inputMode="decimal" autoComplete="off" value={amount}
+            readOnly={running && task?.name === 'cash'}
+            onChange={(e) => {
+              setAmount(e.target.value);
+              setMoved(undefined);
+              if (task?.name === 'cash') clear();
+            }} />
+        </label>
+        {amount.trim() !== '' && value === undefined && <p className="fine">{amountHint}</p>}
         <button className="secondary" disabled={running || !value} onClick={cashOut}>Turn into USDC</button>
       </details>
       <TaskView task={task} />
