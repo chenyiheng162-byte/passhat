@@ -3,6 +3,7 @@ import { createWalletClient, custom, http, numberToHex, type Address, type EIP11
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 
 import { chain, isLocal, rpcUrl } from './chain.ts';
+import { testWalletKey } from './wallet-browser.ts';
 
 export type Found = { id: string; name: string; icon?: string; provider: EIP1193Provider };
 export type Connected = { address: Address; client: WalletClient; label: string; provider?: EIP1193Provider };
@@ -36,14 +37,12 @@ export async function connectInjected(found: Found): Promise<Connected> {
   return { address, client, label: found.name, provider: found.provider };
 }
 
-const KEY = 'passhat.testWallet';
-
 /** A key generated and stored in this browser. Fine for free test tokens, wrong for anything else. */
 export async function connectTestWallet(): Promise<Connected> {
-  let key = localStorage.getItem(KEY) as `0x${string}` | null;
+  let key = localStorage.getItem(testWalletKey) as `0x${string}` | null;
   if (!key) {
     key = generatePrivateKey();
-    localStorage.setItem(KEY, key);
+    localStorage.setItem(testWalletKey, key);
   }
   const account = privateKeyToAccount(key);
   const client = createWalletClient({ account, chain, transport: http(rpcUrl) });
@@ -54,4 +53,3 @@ export async function connectTestWallet(): Promise<Connected> {
   }
   return { address: account.address, client, label: 'Test wallet' };
 }
-export const hasTestWallet = () => localStorage.getItem(KEY) !== null;

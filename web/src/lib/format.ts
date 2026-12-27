@@ -2,8 +2,12 @@ import { formatUnits, parseUnits } from 'viem';
 
 export const USDC_DECIMALS = 6;
 
-export const usd = (v: bigint) =>
-  Number(formatUnits(v, USDC_DECIMALS)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+export function usd(v: bigint): string {
+  // Group the whole part as text. A floating-point conversion can lose millionths.
+  const [whole, fraction = ''] = formatUnits(v, USDC_DECIMALS).split('.');
+  return `${whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${fraction.padEnd(2, '0')}`;
+}
+
 /** What a finished unwrap did. The token does not revert when asked for more than the holder has: it moves 0. */
 export const cashedOut = (moved: bigint) => moved === 0n
   ? 'Nothing was turned into USDC: that request was for more than your confidential balance, so nothing was taken from it.'
@@ -14,7 +18,9 @@ export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export function parseUsd(text: string): bigint | undefined {
   const typed = text.trim();
   if (!/^(\d+|[1-9]\d{0,2}(,\d{3})+|[1-9]\d{0,2}( \d{3})+)(\.\d{1,6})?$/.test(typed)) return undefined;
-  return parseUnits(typed.replace(/[, ]/g, ''), USDC_DECIMALS);
+  // Both give and unwrap are sealed as euint64, in millionths of a token.
+  const units = parseUnits(typed.replace(/[, ]/g, ''), USDC_DECIMALS);
+  return units < (1n << 64n) ? units : undefined;
 }
 
 export function duration(seconds: number): string {

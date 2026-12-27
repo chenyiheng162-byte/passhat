@@ -44,3 +44,24 @@ test('root gets --no-sandbox, a normal user does not, CHROME_NO_SANDBOX=1 forces
   assert.ok(!chromeArgs({ env: {}, uid: 1000 }).includes('--no-sandbox'));
   assert.ok(chromeArgs({ env: { CHROME_NO_SANDBOX: '1' }, uid: 1000 }).includes('--no-sandbox'));
 });
+
+test('a blocked storage getter or read leaves browsing and browser wallets available', async () => {
+  const { testWalletState } = await import('../web/src/lib/wallet-browser.ts');
+  const denied = () => { throw new Error('Site storage disabled'); };
+  assert.equal(testWalletState({ get localStorage() { return denied(); } }), 'blocked');
+  assert.equal(testWalletState({ localStorage: { getItem: denied } }), 'blocked');
+  const site = (value) => ({ localStorage: { getItem: (key) => key === 'passhat.testWallet' ? value : null } });
+  assert.equal(testWalletState(site(null)), 'new');
+  assert.equal(testWalletState(site('present')), 'saved');
+});
+
+test('copying the address reports missing, blocked and working clipboards', async () => {
+  const { copyAddress } = await import('../web/src/lib/wallet-browser.ts');
+  const denied = () => { throw new Error('Clipboard disabled'); };
+  assert.equal(await copyAddress('address', {}), 'Could not copy');
+  assert.equal(await copyAddress('address', { get clipboard() { return denied(); } }), 'Could not copy');
+  assert.equal(await copyAddress('address', { clipboard: { writeText: async () => denied() } }), 'Could not copy');
+  const copied = [];
+  assert.equal(await copyAddress('address', { clipboard: { writeText: async (s) => copied.push(s) } }), 'Address copied');
+  assert.deepEqual(copied, ['address']);
+});

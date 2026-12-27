@@ -41,10 +41,14 @@ try {
     await page.click('Pass the hat');
     await page.seen('You received a sealed 0 test USDC.');
     assert.equal(await outside(), asked);
+    await page.click('Next: seal it for real');
+    assert.equal(await page.js('document.activeElement.id'), 'seal-title', 'Next should move keyboard focus to the sealing section');
     // Changing the amount after a result must clear that result, not leave it describing old numbers.
     await page.js(`(() => { const i = document.querySelector('#practice-amount'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '55'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await page.seen('Seal and hand in');
     assert.ok(!(await page.js(`document.body.innerText.includes('You received a sealed 0')`)), 'stale practice result still shown after changing the amount');
+    const updatedSeal = 'Seal “give 55 test USDC, ask for 0 test USDC”';
+    await page.seen(updatedSeal);
     if (process.env.LIVE) {
       // Works before anything is sealed.
       await page.click('Open another member’s ask');
@@ -52,7 +56,7 @@ try {
       const t = Date.now();
       const sealed = `document.body.innerText.includes('The live contract took your envelope')`;
       for (let tries = 1; ; tries++) {
-        await page.click('Seal “give 40 test USDC, ask for 0 test USDC”');
+        await page.click(updatedSeal);
         await page.waitFor(`${sealed} || !!document.querySelector('.task .error')`, 'the sealed envelope', 420_000);
         if (await page.js(sealed)) break;
         console.log(`    try ${tries}: ${await page.js(`document.querySelector('.task .error').innerText`)}`);
@@ -81,6 +85,17 @@ try {
       await fits(hash);
       await shot(hash.slice(2));
     }
+    // A browser that blocks storage can still show the practice round and connect an injected wallet.
+    await page.go('#/');
+    await page.seen('Try a round');
+    await page.js(`Object.defineProperty(window, 'localStorage', { get() { throw new Error('Blocked'); } }); true`);
+    await page.click('Connect wallet');
+    await page.seen('Site storage is unavailable');
+    await page.click('Simulated wallet');
+    await page.waitFor(`!!document.querySelector('.wallet button[title]')`, 'the wallet');
+    await page.js(`Object.defineProperty(navigator, 'clipboard', { value: undefined }); document.querySelector('.wallet button[title]').click()`);
+    await page.seen('Could not copy');
+    await fits('wallet');
     assert.deepEqual(page.errors, []);
     await page.close();
     page = undefined;

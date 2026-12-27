@@ -110,6 +110,9 @@ try {
   await page.click('Show my balance');
   await page.seen('555.00');
   await page.js(`[...document.querySelectorAll('details')].forEach((x) => (x.open = true))`);
+  await fill('#cash', '18446744073709.551616');
+  await page.seen('18,446,744,073,709.551615');
+  assert.equal(await page.has('Turn into USDC'), false);
   await fill('#cash', '100');
   await page.click('Turn into USDC');
   await page.waitFor(`document.querySelectorAll('.task li.done').length >= 2 && ![...document.querySelectorAll('.task li')].some((l) => l.className !== 'done')`, 'cashing out');
@@ -119,6 +122,7 @@ try {
 
   // More than the balance: the token moves 0 without reverting, so the page has to say so.
   await fill('#cash', '100000');
+  assert.equal(await page.js(`document.body.innerText.includes('100.00 ordinary USDC was sent')`), false);
   await page.click('Turn into USDC');
   await page.seen('Nothing was turned into USDC');
   assert.equal(await publicClient.readContract({ address: d.usdc, abi: erc20Abi, functionName: 'balanceOf', args: [me.address] }), 100_000_000n);

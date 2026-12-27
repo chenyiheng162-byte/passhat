@@ -102,3 +102,13 @@ test('a decimal comma is refused, never read as a ten times larger amount', asyn
     assert.equal(parseUsd(text), units, text);
   }
 });
+
+test('amounts fit the unsigned 64-bit field used for both giving and cashing out', async () => {
+  const { parseUsd, usd } = await import('../web/src/lib/format.ts');
+  assert.equal(usd((1n << 64n) - 1n), '18,446,744,073,709.551615');
+  assert.equal(usd(1n), '0.000001');
+  assert.equal(usd(1_000_500_000n), '1,000.50');
+  assert.equal(parseUsd('18,446,744,073,709.551615'), (1n << 64n) - 1n);
+  assert.equal(parseUsd('18446744073709.551616'), undefined);
+  assert.equal(parseUsd('1'.repeat(1000)), undefined);
+});
