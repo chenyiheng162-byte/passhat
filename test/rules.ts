@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { canReturn, GRACE, shortOfQuorum } from '../web/src/lib/phase.ts';
 import { ceiling, payouts, sameEnvelope, wholeAmount } from '../web/src/lib/rules.ts';
 
 /** Slow and obvious: hand out one token at a time to whoever has the least and still wants more. */
@@ -65,5 +66,23 @@ describe('practice envelope state', () => {
     assert.ok(sameEnvelope({ give: 0, ask: 200 }, { give: 0, ask: 200 }));
     assert.ok(!sameEnvelope({ give: 0, ask: 200 }, { give: 0, ask: 55 }));
     assert.ok(!sameEnvelope({ give: 0, ask: 200 }, { give: 40, ask: 0 }));
+  });
+});
+
+describe('a round that missed its quorum', () => {
+  const closesAt = 1_000_000;
+
+  it('says when it can be ended, and does not promise to wait for ever', () => {
+    const early = shortOfQuorum(2, 3, closesAt, closesAt + 86_400);
+    assert.equal(early, 'Time is up, but 1 more needed. It stays open for them, and in 6d 0h anyone can send the envelopes back instead.');
+    assert.ok(!canReturn('Open', 2, 3, closesAt, closesAt + 86_400));
+  });
+
+  it('offers to end it once the week is over, with or without envelopes', () => {
+    const late = closesAt + GRACE;
+    assert.ok(canReturn('Open', 0, 3, closesAt, late));
+    assert.match(shortOfQuorum(0, 3, closesAt, late), /3 more needed\. Anyone can now end the round\./);
+    assert.match(shortOfQuorum(1, 3, closesAt, late), /Anyone can now send the envelopes back\./);
+    assert.ok(!canReturn('Paying', 1, 3, closesAt, late));
   });
 });

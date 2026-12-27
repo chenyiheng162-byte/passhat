@@ -6,7 +6,7 @@ import { addressUrl, deployment, publicClient } from '../lib/chain.ts';
 import { fheFor } from '../lib/fhe.ts';
 import { duration, parseUsd, cashedOut, short, usd } from '../lib/format.ts';
 import { loadFund, loadMine, NotAFund, type Fund } from '../lib/fund.ts';
-import { canReturn } from '../lib/phase.ts';
+import { canReturn, shortOfQuorum } from '../lib/phase.ts';
 import { whenReady, write } from '../lib/tx.ts';
 import { finishUnwrap, requestUnwrap } from '../lib/unwrap.ts';
 import type { Connected } from '../lib/wallet.ts';
@@ -89,7 +89,7 @@ function Round({ fund, refresh, wallet, connect }: Inner) {
     }
     return tx;
   }]]);
-  const giveBack = () => void run('return', [['Send every envelope back', async () => {
+  const giveBack = () => void run('return', [[current.length ? 'Send every envelope back' : 'End the round', async () => {
     const tx = await write(wallet!, { address: fund.address, abi: fundAbi, functionName: 'returnEnvelopes' });
     await refresh();
     return tx;
@@ -101,7 +101,7 @@ function Round({ fund, refresh, wallet, connect }: Inner) {
       <p>
         {fund.phase === 'Open' && !over && `Taking envelopes for another ${duration(fund.closesAt - now)}.`}
         {fund.phase === 'Open' && over && enough && 'Time is up. The round can be worked out now.'}
-        {fund.phase === 'Open' && over && !enough && `Time is up, but ${fund.terms.quorum - current.length} more needed. It stays open until they arrive.`}
+        {fund.phase === 'Open' && over && !enough && shortOfQuorum(current.length, fund.terms.quorum, fund.closesAt, now)}
         {fund.phase === 'Leveling' && 'Working out what the hat can afford, on ciphertext.'}
         {fund.phase === 'Paying' && (fund.returning ? 'Sending the envelopes back.' : 'Sending every envelope a transfer.')}
         {fund.phase === 'Sharing' && 'The members voted to close. Sending equal shares.'}
@@ -123,7 +123,9 @@ function Round({ fund, refresh, wallet, connect }: Inner) {
       {ready && (wallet
         ? <button disabled={running} onClick={work}>{busy ? 'Continue the round' : 'Work out the round'}</button>
         : <button onClick={connect}>Connect any wallet to work it out</button>)}
-      {stale && wallet && <button className="secondary" disabled={running} onClick={giveBack}>Send the envelopes back</button>}
+      {stale && (wallet
+        ? <button className="secondary" disabled={running} onClick={giveBack}>{current.length ? 'Send the envelopes back' : 'End the round'}</button>
+        : <button className="secondary" onClick={connect}>Connect any wallet to {current.length ? 'send them back' : 'end the round'}</button>)}
       <TaskView task={task} />
     </section>
   );

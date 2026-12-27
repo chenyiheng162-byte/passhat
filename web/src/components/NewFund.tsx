@@ -27,7 +27,7 @@ export function NewFund({ wallet, connect }: { wallet?: Connected; connect: () =
     : new Set(list.map((a) => a.toLowerCase())).size !== list.length ? 'An address is in the list twice.'
       : list.length < 3 || list.length > 16 ? `Add 3 to 16 members. You have ${list.length}.`
         : !(Number.isInteger(m) && m >= 1 && m <= 1023) ? 'The limit per round is a whole number from 1 to 1023.'
-          : !(Number.isInteger(c) && c >= m && c < 2 ** 32) ? 'The limit per season cannot be lower than the limit per round.' : '';
+          : !(Number.isInteger(c) && c >= m && c < 2 ** 32) ? 'The limit per season is a whole number, no lower than the limit per round.' : '';
 
   const quorum = Math.max(3, Math.ceil(list.length * 0.6));
 
