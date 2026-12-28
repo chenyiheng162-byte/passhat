@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { isAddress, parseEventLogs, type Address } from 'viem';
+import { isAddress, parseEventLogs, zeroAddress, type Address } from 'viem';
 
 import { factoryAbi } from '../lib/abi.ts';
 import { deployment, publicClient } from '../lib/chain.ts';
@@ -24,6 +24,7 @@ export function NewFund({ wallet, connect }: { wallet?: Connected; connect: () =
   const m = Number(maxAsk);
   const c = Number(cap);
   const problem = !name.trim() ? 'Give it a name.' : bad ? `Not an address: ${bad.slice(0, 20)}`
+    : list.includes(zeroAddress) ? 'The all-zero address cannot be a member.'
     : new Set(list.map((a) => a.toLowerCase())).size !== list.length ? 'An address is in the list twice.'
       : list.length < 3 || list.length > 16 ? `Add 3 to 16 members. You have ${list.length}.`
         : !(Number.isInteger(m) && m >= 1 && m <= 1023) ? 'The limit per round is a whole number from 1 to 1023.'

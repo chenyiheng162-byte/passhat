@@ -135,3 +135,23 @@ test('a transaction cancelled or swapped out in the wallet is not taken for done
   }
   await wait(tx(theirs, fund, '0x1234', 2));
 });
+
+test('a refusal by the fund contract is said in words, not just "reverted"', async () => {
+  const { createPublicClient, custom, encodeErrorResult } = await import('viem');
+  const { fundAbi } = await import('../web/src/lib/abi.ts');
+  const { errorText } = await import('../web/src/lib/format.ts');
+  // A scripted node that refuses the gas estimate, as the chain does before the wallet is asked to sign. No network.
+  const refuse = async (errorName, args) => {
+    const data = encodeErrorResult({ abi: fundAbi, errorName, args });
+    const client = createPublicClient({ transport: custom({ request: async () => { throw Object.assign(new Error('execution reverted'), { code: 3, data }); } }, { retryCount: 0 }) });
+    const error = await client.estimateContractGas({ account: `0x${'11'.repeat(20)}`, address: `0x${'22'.repeat(20)}`, abi: fundAbi, functionName: 'advance' }).catch((e) => e);
+    return errorText(error);
+  };
+  // Every refusal a member can run into has its own sentence. The rest of the errors are not reachable from a button.
+  const unreachable = ['InvalidKMSSignatures', 'ReentrancyGuardReentrantCall', 'SenderNotAllowedToUseHandle', 'ZamaProtocolUnsupported'];
+  for (const { name, inputs } of fundAbi.filter((x) => x.type === 'error' && !unreachable.includes(x.name))) {
+    const args = inputs.map((i) => (i.type === 'address' ? `0x${'33'.repeat(20)}` : 0));
+    assert.doesNotMatch(await refuse(name, args.length ? args : undefined), /reverted/, name);
+  }
+  assert.match(await refuse('RoundOver'), /This round is over/);
+});

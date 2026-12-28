@@ -44,9 +44,36 @@ function offline(error: unknown): string | undefined {
   return /publicnode|bnbchain/i.test(all) ? 'BNB testnet’s public node' : /zama|status: \d/i.test(all) ? 'Zama’s testnet' : 'The testnet';
 }
 
+/** Plain words for the fund's own refusals. viem's short message only says that the call "reverted". */
+const REFUSALS: Record<string, string> = {
+  AlreadyHanded: 'This address has already handed in an envelope this round.',
+  AlreadyVoted: 'This address has already voted.',
+  BadMember: 'The contract refused one of the member addresses.',
+  BadTerms: 'The contract refused these limits. Check the number of members and the amounts.',
+  NeverHeldToken: 'This wallet has never held confidential USDC. Get some first, or everyone could see you had nothing to give.',
+  NoReport: 'No report is waiting. Someone else may have published it already.',
+  NotMember: 'This wallet is not a member of this fund.',
+  NotYet: 'Not yet: the contract is still waiting for the deadline to pass or for more envelopes.',
+  QuorumReached: 'Enough envelopes are in now, so this round is worked out, not sent back.',
+  ReportTooSoon: 'A new report needs three more finished rounds than the last one.',
+  RoundOver: 'This round is over: its time is up and enough envelopes are in. Work it out, then hand in for the next one.',
+  WrongPhase: 'The fund has moved on to another stage, perhaps because someone else pressed first. Wait a few seconds for the page to update.',
+};
+
+/** The name of the contract's custom error behind `error`, if there is one. */
+function refusal(error: unknown): string | undefined {
+  for (let e = error as { data?: { errorName?: string }; cause?: unknown } | undefined, n = 0; e && n < 6; e = e.cause as typeof e, n++) {
+    const name = e.data?.errorName;
+    if (name && Object.hasOwn(REFUSALS, name)) return REFUSALS[name];
+  }
+  return undefined;
+}
+
 export function errorText(error: unknown): string {
   const e = error as { shortMessage?: string; message?: string; code?: number; cause?: { code?: number } };
   if (e.code === 4001 || e.cause?.code === 4001) return 'You declined the request in your wallet. Nothing was sent.';
+  const refused = refusal(error);
+  if (refused) return refused;
   const text = e.shortMessage ?? e.message ?? String(error);
   if (/insufficient funds|exceeds the balance/i.test(text)) {
     return 'This wallet has no tBNB for gas. Get some from a BSC testnet faucet (docs.bnbchain.org lists them), then try again.';
