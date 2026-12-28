@@ -2,9 +2,10 @@ import type { Abi, Address, ContractFunctionArgs, ContractFunctionName, Hex } fr
 
 import { chain, publicClient } from './chain.ts';
 import { errorText } from './format.ts';
+import { mined } from './mined.ts';
 import type { Connected } from './wallet.ts';
 
-/** Send a transaction, wait for it, and throw if it reverted. */
+/** Send a transaction, wait for it, and throw if it reverted or was swapped out. */
 export async function write<
   const abi extends Abi,
   name extends ContractFunctionName<abi, 'nonpayable'>,
@@ -18,8 +19,7 @@ export async function write<
   const hash = await wallet.client.writeContract({
     ...(call as object), account: wallet.client.account!, chain, gas: (gas * 12n) / 10n,
   } as never);
-  const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
-  if (receipt.status !== 'success') throw new Error('The transaction was mined but reverted.');
+  await mined(publicClient as never, hash);
   return hash;
 }
 

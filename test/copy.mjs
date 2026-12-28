@@ -112,3 +112,26 @@ test('amounts fit the unsigned 64-bit field used for both giving and cashing out
   assert.equal(parseUsd('18446744073709.551616'), undefined);
   assert.equal(parseUsd('1'.repeat(1000)), undefined);
 });
+
+test('a transaction cancelled or swapped out in the wallet is not taken for done; a sped-up one is', async () => {
+  const { createPublicClient, custom, toHex } = await import('viem');
+  const { bscTestnet } = await import('viem/chains');
+  const { mined } = await import('../web/src/lib/mined.ts');
+  const { errorText } = await import('../web/src/lib/format.ts');
+  const me = `0x${'11'.repeat(20)}`, fund = `0x${'22'.repeat(20)}`;
+  const ours = `0x${'aa'.repeat(32)}`, theirs = `0x${'bb'.repeat(32)}`;
+  const tx = (hash, to, input, gasPrice = 1) => ({ hash, from: me, to, input, value: '0x0', nonce: '0x7', gas: '0x5208', gasPrice: toHex(gasPrice), type: '0x0', blockNumber: null, blockHash: null, transactionIndex: null, v: '0x0', r: '0x0', s: '0x0' });
+  // A scripted node: what we sent is gone and another transaction with its nonce was mined. No network.
+  const wait = (other) => mined(createPublicClient({ chain: bscTestnet, pollingInterval: 10, transport: custom({ request: async ({ method, params }) => {
+    if (method === 'eth_blockNumber') return '0x10';
+    if (method === 'eth_getTransactionByHash') return tx(ours, fund, '0x1234');
+    if (method === 'eth_getBlockByNumber') return { number: '0x10', transactions: [{ ...other, blockNumber: '0x10' }] };
+    if (method === 'eth_getTransactionReceipt') return params[0] === ours ? null
+      : { transactionHash: theirs, status: '0x1', blockNumber: '0x10', logs: [], from: me, to: other.to, type: '0x0', gasUsed: '0x1', cumulativeGasUsed: '0x1', effectiveGasPrice: '0x1', transactionIndex: '0x0' };
+    throw new Error(method);
+  } }) }), ours);
+  for (const other of [tx(theirs, me, '0x', 2), tx(theirs, fund, '0x9999', 2)]) {
+    await assert.rejects(wait(other), (error) => /cancelled or replaced in your wallet/.test(errorText(error)));
+  }
+  await wait(tx(theirs, fund, '0x1234', 2));
+});
