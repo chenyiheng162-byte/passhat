@@ -278,6 +278,40 @@ describe('Passhat', () => {
     assert.deepEqual(await f.paid(1), [0, 20, 0]);
   });
 
+  it('takes no envelope, gift or send-back while a round is being worked out', async () => {
+    const f = await setup(3);
+    await f.ready();
+    for (const m of f.members) await f.handIn(m, 10, 0);
+    await f.deadline(7 * 86_400);
+    await fails(f.fund.write.returnEnvelopes(), 'QuorumReached'); // late, but the round can still be paid out
+    await f.fund.write.advance();
+    assert.equal(await f.fund.read.phase(), 1);
+    await fails(f.handIn(f.members[0]!, 1, 0), 'WrongPhase');
+    await fails(f.donate(f.members[0]!, 1), 'WrongPhase');
+    await fails(f.fund.write.returnEnvelopes(), 'WrongPhase');
+  });
+
+  it('ends a round nobody handed in to, and can close the fund that way', async () => {
+    const f = await setup(3);
+    await f.ready();
+    await f.donate(f.members[0]!, 9);
+    await f.deadline(7 * 86_400);
+    await f.fund.write.returnEnvelopes();
+    assert.deepEqual([await f.fund.read.round(), await f.fund.read.phase()], [2n, 0]);
+    assert.equal(await f.fund.read.settledRounds(), 0n);
+    await fails(f.fund.write.publishReport([0n, 0n, '0x']), 'NoReport');
+
+    for (const m of [0, 1]) await f.fund.write.voteToClose({ account: f.members[m]!.account });
+    await f.deadline(7 * 86_400);
+    await f.fund.write.returnEnvelopes();
+    assert.equal(await f.fund.read.phase(), 3);
+    await fails(f.fund.write.voteToClose({ account: f.members[2]!.account }), 'WrongPhase');
+    await f.fund.write.advance();
+    assert.equal(await f.fund.read.phase(), 4);
+    assert.equal(await f.balance(f.members[1]!.account.address), 1003);
+    await fails(f.fund.write.voteToClose({ account: f.members[2]!.account }), 'WrongPhase');
+  });
+
   it('checks members and terms at creation', async () => {
     const f = await setup(3);
     const [a, b, c] = f.members.map((m) => m.account.address) as [Hex, Hex, Hex];
@@ -289,6 +323,11 @@ describe('Passhat', () => {
     await fails(make([a, b, c], { maxAsk: 1024, seasonCap: 2000 }), 'BadTerms');
     await fails(make([a, b, c], { seasonCap: 499 }), 'BadTerms');
     await fails(make([a, b, c], { roundLength: 59 }), 'BadTerms');
+    await fails(make([a, b, c], { maxAsk: 0 }), 'BadTerms');
+    await fails(make([a, b, c], { roundsPerSeason: 0 }), 'BadTerms');
+    const many = Array.from({ length: 17 }, (_, i) => `0x${(i + 1).toString(16).padStart(40, '0')}` as Hex);
+    await fails(make(many), 'BadTerms');
+    await fails(make([a, b, '0x0000000000000000000000000000000000000000']), 'BadMember');
     assert.equal(await f.factory.read.isFund([f.fund.address]), true);
   });
 });
