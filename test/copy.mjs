@@ -161,3 +161,11 @@ test('a script run before any test wallet exists says which command makes them',
   const { loadWallets } = await import('../scripts/wallets.mjs');
   assert.throws(() => loadWallets(new URL('no-such-wallets.json', import.meta.url)), /node scripts\/wallets\.mjs/);
 });
+
+test('working out a round reads again when the node drops one answer', async () => {
+  const { again } = await import('../web/src/lib/again.ts');
+  const flaky = (failures) => { let calls = 0; return async () => { if (++calls <= failures) throw new Error('no answer'); return calls; }; };
+  assert.equal(await again(flaky(2), 4, 0), 3);
+  await assert.rejects(again(flaky(4), 4, 0), /no answer/);
+  assert.match(read('web/src/components/FundPage.tsx'), /state = await again\(refresh\)\) \{/);
+});

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { parseAbi, type Address, type Hex } from 'viem';
 
 import { fundAbi, wrapperAbi } from '../lib/abi.ts';
+import { again } from '../lib/again.ts';
 import { addressUrl, deployment, publicClient } from '../lib/chain.ts';
 import { fheFor } from '../lib/fhe.ts';
 import { duration, parseUsd, cashedOut, short, usd } from '../lib/format.ts';
@@ -87,7 +88,7 @@ function Round({ fund, refresh, wallet, connect }: Inner) {
 
   const work = () => void run('work', [['Work it out: search for the ceiling, then send every transfer. One wallet request per step', async () => {
     let tx: Hex | undefined;
-    for (let state = await refresh(), start = state.round; state.round === start && state.phase !== 'Closed'; state = await refresh()) {
+    for (let state = await again(refresh), start = state.round; state.round === start && state.phase !== 'Closed'; state = await again(refresh)) {
       tx = await write(wallet!, { address: fund.address, abi: fundAbi, functionName: 'advance' });
     }
     return tx;
