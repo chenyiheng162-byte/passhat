@@ -19,8 +19,7 @@ export async function write<
   const hash = await wallet.client.writeContract({
     ...(call as object), account: wallet.client.account!, chain, gas: (gas * 12n) / 10n,
   } as never);
-  await mined(publicClient as never, hash);
-  return hash;
+  return mined(publicClient as never, hash);
 }
 
 /** Results of encrypted computation can be decrypted a little after the transaction is mined. */

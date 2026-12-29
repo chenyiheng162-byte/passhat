@@ -40,7 +40,7 @@ export function NewFund({ wallet, connect }: { wallet?: Connected; connect: () =
         address: deployment!.factory, abi: factoryAbi, functionName: 'create',
         args: [name.trim(), list as Address[], { maxAsk: m, seasonCap: c, roundsPerSeason: 12, quorum, roundLength: length }],
       });
-      const { logs } = await publicClient.getTransactionReceipt({ hash: tx });
+      const { logs } = await publicClient.waitForTransactionReceipt({ hash: tx });
       const [made] = parseEventLogs({ abi: factoryAbi, logs, eventName: 'FundCreated' });
       location.hash = `#/fund/${made!.args.fund}`;
       return tx;

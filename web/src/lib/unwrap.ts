@@ -52,7 +52,7 @@ export async function requestUnwrap(
   const earlier = await openRequest(wrapper, holder, since).catch((e) => void console.warn('Could not look for an open unwrap:', e));
   if (earlier) return { id: earlier };
   const tx = await request();
-  const { logs } = await publicClient.getTransactionReceipt({ hash: tx });
+  const { logs } = await publicClient.waitForTransactionReceipt({ hash: tx });
   const id = parseEventLogs({ abi: wrapperAbi, logs, eventName: 'UnwrapRequested' })[0]!.args.unwrapRequestId;
   storage((s) => s.setItem(key(wrapper, holder), id));
   return { id, tx };

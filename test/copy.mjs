@@ -133,7 +133,8 @@ test('a transaction cancelled or swapped out in the wallet is not taken for done
   for (const other of [tx(theirs, me, '0x', 2), tx(theirs, fund, '0x9999', 2)]) {
     await assert.rejects(wait(other), (error) => /cancelled or replaced in your wallet/.test(errorText(error)));
   }
-  await wait(tx(theirs, fund, '0x1234', 2));
+  // The sped-up one is the one on chain: the page must link to it and read its logs, not the hash that was sent.
+  assert.equal(await wait(tx(theirs, fund, '0x1234', 2)), theirs);
 });
 
 test('a refusal by the fund contract is said in words, not just "reverted"', async () => {

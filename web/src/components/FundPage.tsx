@@ -68,6 +68,9 @@ export function FundPage({ address, wallet, connect }: Props) {
   );
 }
 
+/** Refresh after a transaction that went through. A node that does not answer must not mark that step as failed. */
+const reload = (refresh: () => Promise<unknown>) => refresh().catch((e) => void console.warn('Could not refresh:', e));
+
 type Inner = { fund: Fund; refresh: () => Promise<Fund>; wallet?: Connected; connect: () => void };
 type Member = Inner & { wallet: Connected; mine: Awaited<ReturnType<typeof loadMine>> };
 
@@ -91,7 +94,7 @@ function Round({ fund, refresh, wallet, connect }: Inner) {
   }]]);
   const giveBack = () => void run('return', [[current.length ? 'Send every envelope back' : 'End the round', async () => {
     const tx = await write(wallet!, { address: fund.address, abi: fundAbi, functionName: 'returnEnvelopes' });
-    await refresh();
+    await reload(refresh);
     return tx;
   }]]);
 
@@ -154,7 +157,7 @@ function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
       ['Seal both numbers in this browser and hand the envelope in', async () => {
         const sealed = await (await fheFor(wallet.client)).sealEnvelope(fund.address, wallet.address, g!, a!);
         const tx = await write(wallet, { address: fund.address, abi: fundAbi, functionName: 'handIn', args: [sealed.give, sealed.ask, sealed.proof] });
-        await refresh();
+        await reload(refresh);
         return tx;
       }],
     ]);
@@ -211,7 +214,7 @@ function GetTokens({ wallet, refresh }: { wallet: Connected; refresh: () => Prom
     ['Allow the wrapper to take it', () => write(wallet, { address: usdc, abi: usdcAbi, functionName: 'approve', args: [cusdc, amount] })],
     ['Turn it into confidential USDC', async () => {
       const tx = await write(wallet, { address: cusdc, abi: wrapperAbi, functionName: 'wrap', args: [wallet.address, amount] });
-      await refresh();
+      await reload(refresh);
       return tx;
     }],
   ]);
@@ -253,7 +256,7 @@ function MyMoney({ wallet, mine, refresh }: Member) {
     ['Wait for Zama to decrypt the amount, then collect', async () => {
       const { tx, moved } = await finishUnwrap(wallet, cusdc, wallet.address, pending!);
       setMoved(moved);
-      await refresh();
+      await reload(refresh);
       return tx;
     }],
     ]);
@@ -290,7 +293,7 @@ function Report({ fund, refresh, wallet, connect }: Inner) {
   const next = fund.reportAskedAt + 3;
   const ask = () => void run('ask', [['Make the two totals public', async () => {
     const tx = await write(wallet!, { address: fund.address, abi: fundAbi, functionName: 'askReport' });
-    await refresh();
+    await reload(refresh);
     return tx;
   }]]);
   const publish = () => void run('publish', [['Wait for Zama’s signed answer, then let the contract check it', async () => {
@@ -298,7 +301,7 @@ function Report({ fund, refresh, wallet, connect }: Inner) {
     const fhe = await fheFor(wallet!.client);
     const { values, proof } = await whenReady(() => fhe.decryptPublic([...handles]));
     const tx = await write(wallet!, { address: fund.address, abi: fundAbi, functionName: 'publishReport', args: [values[0]!, values[1]!, proof] });
-    await refresh();
+    await reload(refresh);
     return tx;
   }]]);
   return (
@@ -326,7 +329,7 @@ function Close({ fund, refresh, wallet, mine }: Member) {
       <p>If {needed} members vote to close, the hat is split equally when the round ends. Votes are public. So far: {fund.closeVotes}.</p>
       <button className="secondary" disabled={running || mine.voted} onClick={() => void run('vote', [['Vote to close', async () => {
         const tx = await write(wallet, { address: fund.address, abi: fundAbi, functionName: 'voteToClose' });
-        await refresh();
+        await reload(refresh);
         return tx;
       }]])}>{mine.voted ? 'You voted to close' : 'Vote to close'}</button>
       <TaskView task={task} />
