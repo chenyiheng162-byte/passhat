@@ -6,8 +6,11 @@ import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 const file = new URL('../.secrets/wallets.json', import.meta.url);
 const roles = ['deployer', 'ada', 'ben', 'cleo', 'dov'];
 
-export function loadWallets() {
-  const keys = JSON.parse(readFileSync(file, 'utf8'));
+export function loadWallets(from = file) {
+  if (!existsSync(from)) {
+    throw new Error('No test wallets yet. Run `node scripts/wallets.mjs` first, then give them some tBNB.');
+  }
+  const keys = JSON.parse(readFileSync(from, 'utf8'));
   return Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, privateKeyToAccount(v)]));
 }
 
