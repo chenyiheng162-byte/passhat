@@ -169,3 +169,7 @@ test('working out a round reads again when the node drops one answer', async () 
   await assert.rejects(again(flaky(4), 4, 0), /no answer/);
   assert.match(read('web/src/components/FundPage.tsx'), /state = await again\(refresh\)\) \{/);
 });
+
+test('a fund name with nowhere to break does not widen a phone page', () => {
+  assert.match(read('web/src/styles.css'), /^h1 \{[^}]*overflow-wrap: anywhere;/m);
+});
