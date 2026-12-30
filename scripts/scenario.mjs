@@ -5,6 +5,11 @@ import { formatUnits, parseEventLogs } from 'viem';
 
 import { accounts, artifact, chain, deployments, erc20Abi, isLocal, link, makeFhe, publicClient, saveDeployment, send, testClient } from './lib.mjs';
 
+if (!deployments()[chain.id]?.factory) {
+  console.error(`No Passhat deployment for chain ${chain.id} in web/src/deployments.json. Run \`npm run ${isLocal ? 'deploy:local' : 'deploy:testnet'}\` first.`);
+  process.exit(1);
+}
+
 const wrapperAbi = artifact('mocks/ConfidentialWrapper', 'ConfidentialWrapper').abi;
 const fundAbi = artifact('Passhat').abi;
 const factoryAbi = artifact('PasshatFactory').abi;
