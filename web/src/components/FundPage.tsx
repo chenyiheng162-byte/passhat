@@ -7,7 +7,7 @@ import { addressUrl, deployment, publicClient } from '../lib/chain.ts';
 import { fheFor } from '../lib/fhe.ts';
 import { duration, parseUsd, cashedOut, short, usd } from '../lib/format.ts';
 import { loadFund, loadMine, NotAFund, type Fund } from '../lib/fund.ts';
-import { canReturn, shortOfQuorum } from '../lib/phase.ts';
+import { canReturn, shortOfQuorum, takesEnvelopes } from '../lib/phase.ts';
 import { whenReady, write } from '../lib/tx.ts';
 import { finishUnwrap, requestUnwrap } from '../lib/unwrap.ts';
 import type { Connected } from '../lib/wallet.ts';
@@ -144,6 +144,8 @@ function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
   const { task, run, running } = useTask();
   const handed = fund.envelopes.some((e) => e.round === fund.round && same(e.member, wallet.address));
   const all = fund.envelopes.filter((e) => same(e.member, wallet.address));
+  const count = fund.envelopes.filter((e) => e.round === fund.round).length;
+  const taking = takesEnvelopes(fund.phase, count, fund.terms.quorum, fund.closesAt, useNow());
   const g = parseUsd(give);
   const a = /^\d+$/.test(ask.trim()) ? Number(ask) : undefined;
   const problem = g === undefined ? amountHint : a === undefined ? 'Ask for a whole number, or 0.'
@@ -176,8 +178,9 @@ function MyEnvelope({ fund, refresh, wallet, mine }: Member) {
   return (
     <section className="card">
       <h2>Your envelope</h2>
+      {fund.phase === 'Open' && !handed && !taking && <p>This round takes no more envelopes: its time is up and enough are in. Once it is worked out, you can hand in for the next one.</p>}
       {fund.phase === 'Open' && !handed && !mine.held && <GetTokens wallet={wallet} refresh={refresh} />}
-      {fund.phase === 'Open' && !handed && mine.held && (
+      {taking && !handed && mine.held && (
         <form onSubmit={submit}>
           <div className="two">
             <label htmlFor="give">Give<input id="give" inputMode="decimal" autoComplete="off" value={give} onChange={(e) => setGive(e.target.value)} /></label>

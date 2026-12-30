@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { canReturn, GRACE, shortOfQuorum } from '../web/src/lib/phase.ts';
+import { canReturn, GRACE, shortOfQuorum, takesEnvelopes } from '../web/src/lib/phase.ts';
 import { ceiling, payouts, sameEnvelope, wholeAmount } from '../web/src/lib/rules.ts';
 
 /** Slow and obvious: hand out one token at a time to whoever has the least and still wants more. */
@@ -76,6 +76,13 @@ describe('a round that missed its quorum', () => {
     const early = shortOfQuorum(2, 3, closesAt, closesAt + 86_400);
     assert.equal(early, 'Time is up, but 1 more needed. It stays open for them, and in 6d 0h anyone can send the envelopes back instead.');
     assert.ok(!canReturn('Open', 2, 3, closesAt, closesAt + 86_400));
+  });
+
+  it('takes envelopes after the deadline only while the quorum is missing', () => {
+    assert.ok(takesEnvelopes('Open', 3, 3, closesAt, closesAt - 1));
+    assert.ok(takesEnvelopes('Open', 2, 3, closesAt, closesAt));
+    assert.ok(!takesEnvelopes('Open', 3, 3, closesAt, closesAt));
+    assert.ok(!takesEnvelopes('Paying', 0, 3, closesAt, closesAt - 1));
   });
 
   it('offers to end it once the week is over, with or without envelopes', () => {
