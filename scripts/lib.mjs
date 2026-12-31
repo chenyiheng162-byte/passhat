@@ -1,6 +1,6 @@
 // Shared plumbing for the scripts. CHAIN=local targets `npm run chain`; the default is BSC testnet.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { createPublicClient, createTestClient, createWalletClient, http, parseAbi } from 'viem';
+import { createPublicClient, createTestClient, createWalletClient, http, parseAbi, TransactionNotFoundError } from 'viem';
 import { generatePrivateKey, mnemonicToAccount, privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet as viemBscTestnet, hardhat as viemHardhat } from 'viem/chains';
 
@@ -88,5 +88,15 @@ async function settled(hash, label) {
   const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
   if (receipt.status !== 'success') throw new Error(`${label} reverted: ${hash}`);
   return receipt;
+}
+/** False only if the node says it does not know the transaction. Any other error is thrown: it says nothing about the transaction. */
+export async function wasSent(hash, client = publicClient) {
+  try {
+    await client.getTransaction({ hash });
+    return true;
+  } catch (e) {
+    if (e instanceof TransactionNotFoundError) return false;
+    throw e;
+  }
 }
 export const link = (hash) => (isLocal ? hash : `https://testnet.bscscan.com/tx/${hash}`);

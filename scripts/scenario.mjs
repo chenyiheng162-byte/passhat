@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { formatUnits, parseEventLogs } from 'viem';
 
-import { accounts, artifact, chain, deployments, erc20Abi, isLocal, link, makeFhe, publicClient, saveDeployment, send, testClient } from './lib.mjs';
+import { accounts, artifact, chain, deployments, erc20Abi, isLocal, link, makeFhe, publicClient, saveDeployment, send, testClient, wasSent } from './lib.mjs';
 
 if (!deployments()[chain.id]?.factory) {
   console.error(`No Passhat deployment for chain ${chain.id} in web/src/deployments.json. Run \`npm run ${isLocal ? 'deploy:local' : 'deploy:testnet'}\` first.`);
@@ -78,7 +78,11 @@ for (const n of names) {
 // A transaction whose receipt never arrived last time: its hash was saved before the wait.
 if (run.pending) {
   const { round, list, entry } = run.pending;
-  if (await publicClient.getTransaction({ hash: entry.tx }).catch(() => undefined)) {
+  const sent = await wasSent(entry.tx).catch((e) => {
+    console.error(`Could not ask the node about ${entry.tx} (${e.shortMessage ?? e.name}). It stays in the progress file. Run this again later.`);
+    process.exit(2);
+  });
+  if (sent) {
     const r = await publicClient.waitForTransactionReceipt({ hash: entry.tx, timeout: 180_000 });
     if (r.status === 'success') run.rounds[round - 1][list].push({ ...entry, gas: Number(r.gasUsed) });
   }
